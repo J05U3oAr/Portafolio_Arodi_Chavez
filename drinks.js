@@ -9,27 +9,6 @@ const palette = {
 };
 
 const drinks = {
-  about: [
-    '               ww   ',
-    '              ww    ',
-    '             ww     ',
-    '            ww      ',
-    ' wwwwwwwwwwwwwwwwww ',
-    '  wg       w    wg  ',
-    '   wppplllplppppg   ',
-    '    wlrprrprrprg    ',
-    '     wlrprrrpmg     ',
-    '      wlprrrmg      ',
-    '       wprrmg       ',
-    '        wrmg        ',
-    '         wg         ',
-    '         wg         ',
-    '         wg         ',
-    '         wg         ',
-    '         wg         ',
-    '        wggb        ',
-    '     wwwwwggggb     '
-  ],
   projects: [
     '     ww       ooo   ',
     '      ww    oyaaao  ',

@@ -1,5 +1,6 @@
 const dialog = document.querySelector('dialog');
-const menu = [...document.querySelectorAll('nav a')];
+const employee = document.querySelector('#employee');
+const menu = [employee, ...document.querySelectorAll('nav a')];
 const question = document.querySelector('#question');
 const greeting = question.textContent;
 const motion = document.querySelector('#motion');
@@ -66,12 +67,14 @@ function showSection(id) {
   order = null;
   question.textContent = greeting;
   const link = menu.find(item => item.hash === '#' + id);
-  document.querySelector('#section-title').textContent = link.lastChild.textContent.trim();
+  document.querySelector('#section-title').textContent = link === employee
+    ? 'Empleado del mes' : link.lastChild.textContent.trim();
   document.querySelectorAll('section').forEach(section => {
     section.hidden = section.id !== id;
   });
   served.clearRect(0, 0, 20, 20);
-  drawDrink(served, id, 0, 20);
+  served.canvas.hidden = link === employee;
+  if (!served.canvas.hidden) drawDrink(served, id, 0, 20);
   if (!dialog.open) dialog.showModal();
   document.querySelector('.content').scrollTop = 0;
   document.querySelector('#close').focus();
@@ -137,7 +140,7 @@ function navigate(animate = false) {
   if (dialog.open) dialog.close();
   if (selected) {
     const id = selected.hash.slice(1);
-    if (!animate || !animated || prepared.has(id)) {
+    if (selected === employee || !animate || !animated || prepared.has(id)) {
       showSection(id);
     } else {
       selected.focus({ preventScroll: true });

@@ -64,20 +64,22 @@
     </div>
   </div>
   <main>
-    <div class="scene" aria-hidden="true">
-      <div class="backdrop">
+    <div class="scene">
+      <div class="backdrop" aria-hidden="true">
         <i></i><i></i><i></i><i></i><i></i>
       </div>
-      <canvas width="144" height="120" id="bartender"></canvas>
+      <canvas width="144" height="120" id="bartender" aria-hidden="true"></canvas>
+      <a id="employee" class="prop" href="#about" aria-haspopup="dialog" aria-keyshortcuts="1"
+         aria-label="Empleado del mes · Sobre mí" title="Sobre mí (1)">
+        <span class="frame">
+          <img src="Media/arodi.png" alt="Arodi Chávez">
+          <span class="plaque">Empleado<br>del mes</span>
+        </span>
+      </a>
     </div>
     <div class="menu">
       <h2><span id="question" role="status">¿Qué te sirvo hoy?</span></h2>
       <nav aria-label="Carta del portafolio">
-        <a href="#about" aria-keyshortcuts="1">
-          <kbd aria-hidden="true">1</kbd>
-          <canvas width="20" height="20" data-drink="about" aria-hidden="true"></canvas>
-          Sobre mí
-        </a>
         <a href="#projects" aria-keyshortcuts="2">
           <kbd aria-hidden="true">2</kbd>
           <canvas width="20" height="20" data-drink="projects" aria-hidden="true"></canvas>

@@ -95,7 +95,6 @@ function hand(x, y, side) {
 }
 
 const recipes = {
-  about: { color: '#ff5590', shakes: 0, tool: 'bottle' },
   projects: { color: '#65fafa', shakes: 3, tool: 'shaker' },
   skills: { color: '#81f795', shakes: 2, tool: 'bottle' },
   'api-demo': { color: '#c181ff', shakes: 0, tool: 'shaker' },
