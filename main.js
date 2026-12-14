@@ -1,6 +1,10 @@
-const dialog = document.querySelector('dialog');
+const dialog = document.querySelector('#details');
+const book = document.querySelector('#book');
+const cover = document.querySelector('#open-book');
+const pages = [...book.querySelectorAll('.spread')];
+let currentPage = 0;
 const employee = document.querySelector('#employee');
-const menu = [employee, ...document.querySelectorAll('nav a')];
+const menu = [employee, ...book.querySelectorAll('a')];
 const question = document.querySelector('#question');
 const greeting = question.textContent;
 const motion = document.querySelector('#motion');
@@ -68,7 +72,7 @@ function showSection(id) {
   question.textContent = greeting;
   const link = menu.find(item => item.hash === '#' + id);
   document.querySelector('#section-title').textContent = link === employee
-    ? 'Empleado del mes' : link.lastChild.textContent.trim();
+    ? 'Empleado del mes' : link.closest('.recipe').querySelector('h2').textContent;
   document.querySelectorAll('section').forEach(section => {
     section.hidden = section.id !== id;
   });
@@ -82,7 +86,7 @@ function showSection(id) {
 }
 
 function tick(time) {
-  if (dialog.open) return;
+  if (dialog.open || book.open) return;
   if (lounge.active) {
     lounge.update(time);
     frame = requestAnimationFrame(tick);
@@ -128,7 +132,53 @@ motion.onclick = () => {
 };
 reducedMotion.onchange = event => setMotion(!event.matches && !manuallyPaused);
 
+function turnPage(direction) {
+  pages[currentPage].hidden = true;
+  currentPage = (currentPage + direction + pages.length) % pages.length;
+  const page = pages[currentPage];
+  page.hidden = false;
+  page.classList.toggle('backwards', direction < 0);
+  document.querySelector('#page-count').textContent = 'Página ' + (currentPage + 1) + ' de ' + pages.length;
+  if (direction) chime([392, 494]);
+}
+
+cover.onclick = () => {
+  if (order) backToBar();
+  turnPage(0);
+  book.showModal();
+  pages[currentPage].querySelector('a').focus({ preventScroll: true });
+  chime([392, 523]);
+};
+
+document.querySelector('#prev').onclick = () => turnPage(-1);
+document.querySelector('#next').onclick = () => turnPage(1);
+document.querySelector('#close-book').onclick = () => book.close();
+book.onclose = restartScene;
+book.onclick = event => {
+  if (event.target === book) book.close();
+};
+book.onkeydown = event => {
+  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+  event.preventDefault();
+  const onOrder = event.target.matches('a');
+  turnPage(event.key === 'ArrowRight' ? 1 : -1);
+  if (onOrder) pages[currentPage].querySelector('a').focus({ preventScroll: true });
+};
+
+let swipeStart;
+book.ontouchstart = event => {
+  swipeStart = event.touches.length === 1 ? event.touches[0] : null;
+};
+book.ontouchend = event => {
+  if (!swipeStart) return;
+  const dx = event.changedTouches[0].clientX - swipeStart.clientX;
+  const dy = event.changedTouches[0].clientY - swipeStart.clientY;
+  swipeStart = null;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) turnPage(dx < 0 ? 1 : -1);
+};
+
 function navigate(animate = false) {
+  if (book.open) book.close();
   lounge.display(location.hash === '#salon');
   const selected = menu.find(item => item.hash === location.hash);
   order = null;
@@ -143,7 +193,7 @@ function navigate(animate = false) {
     if (selected === employee || !animate || !animated || prepared.has(id)) {
       showSection(id);
     } else {
-      selected.focus({ preventScroll: true });
+      cover.focus({ preventScroll: true });
       question.textContent = 'Preparando tu bebida…';
       chime([392, 523]);
       order = { id, started: performance.now() };
@@ -180,6 +230,8 @@ window.onkeydown = event => {
   if (dialog.open || event.ctrlKey || event.metaKey || event.altKey) return;
   if (lounge.active) return lounge.keydown(event);
   if (event.repeat) return;
+  if (book.open) return;
+  if (event.key.toLowerCase() === 'm') cover.click();
   if (order && event.key === 'Escape') backToBar();
   if (/^[1-5]$/.test(event.key)) menu[Number(event.key) - 1].click();
 };

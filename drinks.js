@@ -108,3 +108,16 @@ function drawDrink(context, id, x, y, fill = 1) {
 document.querySelectorAll('[data-drink]').forEach(icon => {
   drawDrink(icon.getContext('2d'), icon.dataset.drink, 0, 20);
 });
+
+// One-color gold foil stamp for the menu cover.
+const stamp = document.querySelector('#emblem').getContext('2d');
+stamp.fillStyle = '#ffdd85';
+for (let row = 0; row < 8; row++) {
+  stamp.fillRect(1 + row, 4 + row, 2, 1);
+  stamp.fillRect(17 - row, 4 + row, 2, 1);
+  if (row < 6) stamp.fillRect(17 - row, row, 1, 1);
+}
+stamp.fillRect(1, 4, 18, 1);
+stamp.fillRect(4, 7, 12, 1);
+stamp.fillRect(9, 11, 2, 7);
+stamp.fillRect(5, 18, 10, 1);
