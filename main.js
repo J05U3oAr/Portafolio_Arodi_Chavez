@@ -8,7 +8,14 @@ const fullscreen = document.querySelector('#fullscreen');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const served = document.querySelector('#served').getContext('2d');
 const prepared = new Set();
-let animated = !reducedMotion.matches;
+const preferenceKey = 'portfolio-reduced-motion';
+let manuallyPaused = false;
+try {
+  manuallyPaused = localStorage.getItem(preferenceKey) === 'true';
+} catch {
+  // Some browsers block storage for locally opened files.
+}
+let animated = !reducedMotion.matches && !manuallyPaused;
 let order = null;
 let frame;
 let lastDraw = -100;
@@ -102,8 +109,16 @@ function setMotion(enabled) {
   restartScene();
 }
 
-motion.onclick = () => setMotion(!animated);
-reducedMotion.onchange = event => setMotion(!event.matches);
+motion.onclick = () => {
+  manuallyPaused = animated;
+  setMotion(!animated);
+  try {
+    localStorage.setItem(preferenceKey, String(manuallyPaused));
+  } catch {
+    // The control still works for this visit.
+  }
+};
+reducedMotion.onchange = event => setMotion(!event.matches && !manuallyPaused);
 
 function navigate(animate = false) {
   const selected = menu.find(item => item.hash === location.hash);
@@ -132,13 +147,14 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
   link.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    if (order) history.replaceState(null, '', link.hash);
+    else if (location.hash !== link.hash) history.pushState(null, '', link.hash);
     navigate(order?.id !== link.hash.slice(1));
   };
 });
 
 function backToBar() {
-  history.replaceState(null, '', location.pathname + location.search);
+  history.replaceState(null, '', location.pathname + location.search + '#hero');
   navigate();
 }
 
