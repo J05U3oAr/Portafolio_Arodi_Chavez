@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="drinks.js"></script>
   <script defer src="bartender.js"></script>
+  <script defer src="guest.js"></script>
+  <script defer src="lounge.js"></script>
   <script defer src="main.js"></script>
   <script defer src="demo.js"></script>
 </head>
@@ -19,6 +21,12 @@
       <span>Arodi Chávez<small>Desarrollador Fullstack Junior</small></span>
     </h1>
     <div class="tools">
+      <button id="explore" aria-controls="room">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 7H5V5H19V7H21V11H22V19H18L15 16H9L6 19H2V11H3ZM8 9V15M5 12H11M15 13H17M17 10H19"/>
+        </svg>
+        <span>Explorar bar</span>
+      </button>
       <button id="sound" aria-label="Sonido" aria-pressed="false" title="Activar sonido">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path fill="currentColor" stroke="none" d="M2 9H6V7H8V5H10V3H12V21H10V19H8V17H6V15H2Z"/>
@@ -40,6 +48,21 @@
       </button>
     </div>
   </header>
+  <div id="room" hidden>
+    <div id="viewport" tabindex="-1" aria-label="Salón del bar" role="region" aria-describedby="controls">
+      <div id="world">
+        <img src="Media/interior.png" draggable="false" alt="Bar isométrico con el bartender detrás del mostrador, arriba a la izquierda.">
+        <canvas id="actors" width="1774" height="887" aria-hidden="true"></canvas>
+      </div>
+    </div>
+    <div class="hud">
+      <div>
+        <h2 id="walk-hint" role="status">Acércate al bartender</h2>
+        <p id="controls"><span>WASD, flechas o clic para moverte</span><span>Toca el suelo para moverte</span></p>
+      </div>
+      <button id="approach">Ir a la barra</button>
+    </div>
+  </div>
   <main>
     <div class="scene" aria-hidden="true">
       <div class="backdrop">

@@ -80,6 +80,11 @@ function showSection(id) {
 
 function tick(time) {
   if (dialog.open) return;
+  if (lounge.active) {
+    lounge.update(time);
+    frame = requestAnimationFrame(tick);
+    return;
+  }
   if (order) {
     const elapsed = time - order.started;
     const progress = Math.max(0, Math.min(1, elapsed / 1420));
@@ -121,6 +126,7 @@ motion.onclick = () => {
 reducedMotion.onchange = event => setMotion(!event.matches && !manuallyPaused);
 
 function navigate(animate = false) {
+  lounge.display(location.hash === '#salon');
   const selected = menu.find(item => item.hash === location.hash);
   order = null;
   question.textContent = greeting;
@@ -168,7 +174,9 @@ dialog.onclick = event => {
 };
 window.onhashchange = () => navigate();
 window.onkeydown = event => {
-  if (dialog.open || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+  if (dialog.open || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (lounge.active) return lounge.keydown(event);
+  if (event.repeat) return;
   if (order && event.key === 'Escape') backToBar();
   if (/^[1-5]$/.test(event.key)) menu[Number(event.key) - 1].click();
 };
