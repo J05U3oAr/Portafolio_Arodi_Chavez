@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100d20">
+  <title>Arodi Chávez · Desarrollador Fullstack Junior</title>
+  <meta name="description" content="Conoce a Arodi Chávez, desarrollador fullstack junior de Guatemala. Explora proyectos, habilidades y una simulación de API desde la barra.">
+  <link rel="preload" href="fonts/Jersey10-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="drinks.js"></script>
+  <script defer src="bartender.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header id="hero">
+    <h1>
+      <span class="heart" aria-hidden="true"></span>
+      <span>Arodi Chávez<small>Desarrollador Fullstack Junior</small></span>
+    </h1>
+    <div class="tools">
+      <button id="sound" aria-label="Sonido" aria-pressed="false" title="Activar sonido">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" stroke="none" d="M2 9H6V7H8V5H10V3H12V21H10V19H8V17H6V15H2Z"/>
+          <path class="off" d="M16 9L22 15M22 9L16 15"/>
+          <path class="on" d="M15 8H17V16H15M19 5H21V8H22V16H21V19H19"/>
+        </svg>
+      </button>
+      <button id="motion" aria-label="Animaciones" aria-pressed="true" title="Pausar animaciones">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke-width="0">
+          <path class="on" d="M5 4H10V20H5ZM14 4H19V20H14Z"/>
+          <path class="off" d="M6 3V21H9V19H12V17H15V15H18V13H21V11H18V9H15V7H12V5H9V3Z"/>
+        </svg>
+      </button>
+      <button id="fullscreen" aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="off" d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/>
+          <path class="on" d="M3 9H9V3M15 3V9H21M21 15H15V21M9 21V15H3"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <div class="scene" aria-hidden="true">
+      <div class="backdrop">
+        <i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <canvas width="144" height="120" id="bartender"></canvas>
+    </div>
+    <div class="menu">
+      <h2><span id="question" role="status">¿Qué te sirvo hoy?</span></h2>
+      <nav aria-label="Carta del portafolio">
+        <a href="#about" aria-keyshortcuts="1">
+          <kbd aria-hidden="true">1</kbd>
+          <canvas width="20" height="20" data-drink="about" aria-hidden="true"></canvas>
+          Sobre mí
+        </a>
+        <a href="#projects" aria-keyshortcuts="2">
+          <kbd aria-hidden="true">2</kbd>
+          <canvas width="20" height="20" data-drink="projects" aria-hidden="true"></canvas>
+          Proyectos
+        </a>
+        <a href="#skills" aria-keyshortcuts="3">
+          <kbd aria-hidden="true">3</kbd>
+          <canvas width="20" height="20" data-drink="skills" aria-hidden="true"></canvas>
+          Habilidades
+        </a>
+        <a href="#api-demo" aria-keyshortcuts="4">
+          <kbd aria-hidden="true">4</kbd>
+          <canvas width="20" height="20" data-drink="api-demo" aria-hidden="true"></canvas>
+          Demo API
+        </a>
+        <a href="#contact" aria-keyshortcuts="5">
+          <kbd aria-hidden="true">5</kbd>
+          <canvas width="20" height="20" data-drink="contact" aria-hidden="true"></canvas>
+          Contacto
+        </a>
+      </nav>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="section-title">
+    <div class="panel-head">
+      <canvas width="20" height="20" id="served" aria-hidden="true"></canvas>
+      <h2 id="section-title"></h2>
+      <button id="close" aria-label="Volver a la barra" title="Volver a la barra (Esc)" autofocus>×</button>
+    </div>
+    <div class="content">
+      <section id="about" hidden>
+        <div class="profile">
+          <img src="Media/arodi.png" alt="Retrato de Arodi Chávez">
+          <div>
+            <h3>Arodi Chávez</h3>
+            <strong>Desarrollador Fullstack Junior</strong>
+            <p>Guatemala · 14.6349° N · 90.5069° W</p>
+          </div>
+        </div>
+        <p>Construyo desde la interfaz hasta la base de datos. Me interesa entender cómo funciona cada capa del stack. Trabajo cómodo tanto en la lógica del servidor como en la experiencia de usuario.</p>
+        <p>Aprendo construyendo. Entiendo mejor un concepto cuando lo implemento, lo rompo y lo arreglo. Por eso comienzo cada proyecto por el problema que quiero resolver.</p>
+        <p>Busco unirme a un equipo donde pueda trabajar en varias partes del producto, seguir aprendiendo en producción y contribuir desde el primer día.</p>
+        <a class="link" href="#skills">Ver habilidades →</a>
+      </section>
+
+      <section id="projects" hidden>
+        <article class="project-card">
+          <div class="project-info">
+            <div class="project-num">01 / Kotlin + Android</div>
+            <h3 class="project-name">Mediproyecto PM</h3>
+            <p class="project-desc">
+              Aplicación móvil para Android enfocada en recordatorios médicos. Permite notificar a los usuarios cuando deben tomar una medicina y centraliza funciones de apoyo para situaciones de emergencia.
+            </p>
+            <div class="project-stack">
+              <span class="stack-tag lang">Kotlin</span>
+              <span class="stack-tag tool">Android</span>
+              <span class="stack-tag tool">Notificaciones</span>
+              <span class="stack-tag tool">Mobile</span>
+            </div>
+            <div class="project-highlights">
+              <div class="project-highlight">Recordatorios para la toma de medicamentos</div>
+              <div class="project-highlight">Servicio para llamadas de emergencia</div>
+              <div class="project-highlight">Recursos y revistas de emergencia para el usuario</div>
+            </div>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/J05U3oAr/Mediproyecto_PM" target="_blank" rel="noopener" class="project-link primary">GitHub →</a>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-info">
+            <div class="project-num">02 / C++ + Terminal</div>
+            <h3 class="project-name">Breakout en ASCII</h3>
+            <p class="project-desc">
+              Juego de Breakout construido en C++ para ejecutarse dentro de la terminal. La experiencia visual se realizó con caracteres ASCII y la lógica del juego se trabajó mediante procesos con hilos.
+            </p>
+            <div class="project-stack">
+              <span class="stack-tag lang">C++</span>
+              <span class="stack-tag tool">ASCII</span>
+              <span class="stack-tag tool">Terminal</span>
+              <span class="stack-tag tool">Hilos</span>
+            </div>
+            <div class="project-highlights">
+              <div class="project-highlight">Renderizado completo en consola con código ASCII</div>
+              <div class="project-highlight">Movimiento y mecánicas coordinadas con hilos</div>
+              <div class="project-highlight">Proyecto orientado a microprocesadores y concurrencia</div>
+            </div>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/J05U3oAr/Proyecto_MicroProcesadores" target="_blank" rel="noopener" class="project-link primary">GitHub →</a>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-info">
+            <div class="project-num">03 / Ingeniería de Software</div>
+            <h3 class="project-name">Nexus Residencial</h3>
+            <p class="project-desc">
+              Sistema de gestión para residenciales con roles diferenciados para residente, inquilino, guardia y administrador. Incluye control de visitantes, servicios e historial de pagos.
+            </p>
+            <div class="project-stack">
+              <span class="stack-tag lang">Software</span>
+              <span class="stack-tag tool">Roles</span>
+              <span class="stack-tag tool">Seguridad</span>
+              <span class="stack-tag db">Pagos</span>
+              <span class="stack-tag db">Deploy</span>
+            </div>
+            <div class="project-highlights">
+              <div class="project-highlight">Gestión de accesos para visitantes de la residencia</div>
+              <div class="project-highlight">Roles para residentes, inquilinos, guardias y admin</div>
+              <div class="project-highlight">Módulo de servicios con historial de pagos</div>
+            </div>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/Diana-Sosa18/Proyecto-1---software" target="_blank" rel="noopener" class="project-link primary">GitHub →</a>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-info">
+            <div class="project-num">04 / Vite + Web</div>
+            <h3 class="project-name">Calculadora Web</h3>
+            <p class="project-desc">
+              Calculadora web desarrollada y desplegada en un servidor del curso. El proyecto integró tecnologías modernas de frontend para construir una interfaz rápida y funcional.
+            </p>
+            <div class="project-stack">
+              <span class="stack-tag lang">JavaScript</span>
+              <span class="stack-tag tool">Vite</span>
+              <span class="stack-tag tool">Frontend</span>
+              <span class="stack-tag db">Deploy</span>
+            </div>
+            <div class="project-highlights">
+              <div class="project-highlight">Interfaz web para operaciones de calculadora</div>
+              <div class="project-highlight">Construcción del proyecto con herramientas modernas</div>
+              <div class="project-highlight">Despliegue en servidor asignado por el profesor</div>
+            </div>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/J05U3oAr/Calculadora_pry2" target="_blank" rel="noopener" class="project-link primary">GitHub →</a>
+          </div>
+        </article>
+      </section>
+
+      <section id="skills" hidden>
+        <div class="skills-grid">
+          <div class="skill-category">
+            <div class="skill-category-name">Lenguajes</div>
+            <div class="skill-tags">
+              <span class="skill-tag">JavaScript</span>
+              <span class="skill-tag">TypeScript</span>
+              <span class="skill-tag">Go</span>
+              <span class="skill-tag">Python</span>
+              <span class="skill-tag">Java</span>
+              <span class="skill-tag">C++</span>
+              <span class="skill-tag">Kotlin</span>
+              <span class="skill-tag">C#</span>
+            </div>
+          </div>
+          <div class="skill-category">
+            <div class="skill-category-name">Frontend</div>
+            <div class="skill-tags">
+              <span class="skill-tag">React</span>
+              <span class="skill-tag">Next.js</span>
+              <span class="skill-tag">CSS vanilla</span>
+              <span class="skill-tag">HTML</span>
+            </div>
+          </div>
+          <div class="skill-category">
+            <div class="skill-category-name">Backend</div>
+            <div class="skill-tags">
+              <span class="skill-tag">Node.js</span>
+              <span class="skill-tag">API Routes</span>
+              <span class="skill-tag">REST</span>
+              <span class="skill-tag">FastAPI</span>
+            </div>
+          </div>
+          <div class="skill-category">
+            <div class="skill-category-name">Datos & Tools</div>
+            <div class="skill-tags">
+              <span class="skill-tag">PostgreSQL</span>
+              <span class="skill-tag">Git</span>
+              <span class="skill-tag">GitHub</span>
+              <span class="skill-tag">Vercel</span>
+            </div>
+          </div>
+        </div>
+
+        <a class="link" href="#projects">Ver proyectos →</a>
+      </section>
+
+      <section id="api-demo" hidden>
+        <h3>POST /api/contact</h3>
+        <p>Prueba una simulación de una API Route de Next.js. El navegador valida los campos, normaliza los datos y devuelve una respuesta JSON. Todo sucede localmente, sin enviar correos.</p>
+        <form novalidate>
+          <label>Nombre<input name="name" required autocomplete="name" placeholder="Tu nombre"></label>
+          <label>Correo<input name="email" type="email" required autocomplete="email" placeholder="tu@email.com"></label>
+          <label>Mensaje<textarea name="message" required minlength="10" placeholder="Escribe al menos 10 caracteres"></textarea></label>
+          <button type="submit">Probar solicitud →</button>
+        </form>
+        <pre role="status">Esperando solicitud…</pre>
+      </section>
+
+      <section id="contact" hidden>
+        <h3>¿Construimos algo juntos?</h3>
+        <p>Busco un equipo donde pueda aprender en producción y aportar desde el primer día. Estoy disponible para trabajar como desarrollador fullstack junior.</p>
+        <div class="contacts">
+          <a href="mailto:chaarodi@gmail.com"><span>Personal</span> chaarodi@gmail.com</a>
+          <a href="mailto:cha241112@uvg.edu.gt"><span>Estudiantil</span> cha241112@uvg.edu.gt</a>
+          <a href="https://github.com/J05U3oAr" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/arodi-chávez-449b133ba" target="_blank" rel="noopener">LinkedIn ↗</a>
+        </div>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>
