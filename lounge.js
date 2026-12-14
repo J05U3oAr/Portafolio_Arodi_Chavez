@@ -7,7 +7,7 @@ const lounge = (() => {
   const action = document.querySelector('#approach');
   const toggle = document.querySelector('#explore');
   const hint = document.querySelector('#walk-hint');
-  const player = { x: 1090, y: 633, facing: -1, back: false, stride: 0 };
+  const player = { x: 1000, y: 635, facing: -1, back: false, stride: 0 };
   const counter = { x: 609, y: 472 };
   const held = new Set();
   const directions = {
@@ -51,7 +51,7 @@ const lounge = (() => {
     const height = viewport.clientHeight;
     if (!width || !height) return;
     const fit = Math.min(width / canvas.width, height / canvas.height);
-    zoom = Math.max(fit, Math.min(.56, height / 665));
+    zoom = Math.max(fit, Math.min(.56, height / 665, width / 715));
     const spanX = width / zoom;
     const spanY = height / zoom;
     // In portrait mode, look a little ahead towards the bartender.
@@ -80,6 +80,8 @@ const lounge = (() => {
     const speed = 340 * seconds;
     const step = destination ? Math.min(distance, speed) : speed;
     const next = floorPoint(player.x + dx * step / distance, player.y + dy * step / distance);
+    // Keep a steep edge beside a chair from pulling the visitor up the screen.
+    if (Math.abs(next.y - player.y) > speed && !destination) return false;
     const advance = Math.hypot(next.x - player.x, next.y - player.y);
     if (advance > .01) {
       if (Math.abs(dx) > .1) player.facing = Math.sign(dx);
@@ -118,7 +120,7 @@ const lounge = (() => {
     ctx.lineTo(670, 272);
     ctx.lineTo(425, 347);
     ctx.clip();
-    ctx.drawImage(stage, 0, 0, 144, 96, 430, 141, 243, 162);
+    ctx.drawImage(stage, 0, 0, 144, 89, 430, 141, 243, 150);
     ctx.restore();
     ctx.drawImage(stage, 29, 89, 20, 14, 479, 292, 34, 24);
     ctx.drawImage(stage, 95, 89, 20, 14, 589, 265, 34, 24);
@@ -133,12 +135,14 @@ const lounge = (() => {
     drawGuest(ctx, player, animated && moving);
     const lift = animated ? Math.round(Math.sin(time / 310) * 4) : 0;
     const markerX = nearby ? 551 : player.x;
-    const markerY = (nearby ? 152 : player.y - 216) + lift;
-    for (let i = 0; i < 4; i++) {
+    const markerY = (nearby ? 137 : player.y - 221) + lift;
+    for (let i = 0; i < 6; i++) {
       ctx.fillStyle = '#200e32';
-      ctx.fillRect(markerX - 20 + 4 * i, markerY + i * 4 - 3, 40 - i * 8, 10);
-      ctx.fillStyle = nearby ? '#ff88aa' : '#8ffff9';
-      ctx.fillRect(markerX - 16 + 4 * i, markerY + i * 4, 32 - i * 8, 4);
+      ctx.fillRect(markerX - 24 + 4 * i, markerY + i * 4, 48 - i * 8, 4);
+    }
+    ctx.fillStyle = nearby ? '#ff88aa' : '#8ffff9';
+    for (let i = 0; i < 4; i++) {
+      ctx.fillRect(markerX - 16 + 4 * i, markerY + 4 + i * 4, 32 - i * 8, 4);
     }
   }
 
@@ -147,7 +151,7 @@ const lounge = (() => {
     previousTime = time;
     const moving = move(seconds);
     proximity();
-    if (moving || time - lastPaint > 65) {
+    if (moving || (animated && time - lastPaint > 65)) {
       paint(time, moving);
       lastPaint = time;
     }
