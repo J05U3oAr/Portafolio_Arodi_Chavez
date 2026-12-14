@@ -123,7 +123,7 @@ main { flex: 1; display: flex; flex-direction: column; }
   translate: 0 -5px;
   filter: drop-shadow(0 0 12px #ffbc40c9);
 }
-#employee { right: 14%; }
+#employee { right: 14%; scale: .91; }
 .frame {
   display: block;
   position: relative;
@@ -154,7 +154,9 @@ main { flex: 1; display: flex; flex-direction: column; }
   #employee { right: 5%; }
 }
 @container (aspect-ratio < 1) {
-  .prop { bottom: 8%; width: 26vw; }
+  .prop { bottom: 6%; width: clamp(78px, 22vw, 150px); }
+  #employee { right: 3%; scale: 1; }
+  #bartender { width: min(120cqh, 106%); }
 }
 #open-book {
   left: 14%;
@@ -190,6 +192,9 @@ main { flex: 1; display: flex; flex-direction: column; }
 .ornament { font: 15cqw/1 system-ui; }
 @container (aspect-ratio < 3/2) {
   #open-book { left: 5%; }
+}
+@container (aspect-ratio < 1) {
+  #open-book { left: 3%; }
 }
 .menu {
   padding: clamp(14px, 2.5vh, 34px) 4vw;
@@ -316,7 +321,6 @@ pre.error { color: var(--pink); }
   .menu p { display: none; }
 }
 @media (max-height: 620px) and (orientation: landscape) and (max-width: 690px) {
-  nav, nav a:nth-child(n+4) { font-size: 18px; }
   h1 small { display: none; }
 }
 
@@ -363,7 +367,8 @@ pre.error { color: var(--pink); }
   box-shadow: 8px 6px 12px #50203542;
   transform-origin: left;
   pointer-events: none;
-  animation: flip .36s ease-in-out forwards;
+  opacity: 0;
+  animation: flip .36s ease-in-out;
 }
 .spread.backwards::after { animation-direction: reverse; }
 @keyframes flip {
