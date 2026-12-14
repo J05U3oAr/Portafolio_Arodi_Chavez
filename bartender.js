@@ -24,8 +24,6 @@ function oval(x, y, rx, ry, color) {
 }
 
 function head(blink, gaze) {
-  box(64, 50, 16, 17, ink);
-  box(66, 53, 12, 12, shade);
   oval(72, 40, 20, 21, ink);
   oval(72, 40, 18, 19, shade);
   oval(72, 38, 18, 17, lilac);
@@ -44,6 +42,8 @@ function head(blink, gaze) {
 }
 
 function vest() {
+  box(64, 50, 16, 17, ink);
+  box(66, 53, 12, 12, shade);
   box(48, 66, 48, 30, ink);
   box(53, 62, 38, 6, ink);
   box(58, 59, 28, 6, ink);
@@ -66,6 +66,8 @@ function vest() {
     box(x, 63, 8, 8, ink);
     box(x + 1, 64, 6, 5, '#ad285b');
     box(x + 1, 64, 5, 2, rose);
+    box(x === 63 ? 68 : 74, 63, 3, 2, ink);
+    box(x === 63 ? 68 : 74, 69, 3, 2, ink);
   }
   box(69, 64, 6, 6, ink);
   box(70, 65, 4, 4, '#ed4972');
@@ -93,10 +95,10 @@ function hand(x, y, side) {
 }
 
 const recipes = {
-  about: { color: '#ff5590', shakes: 1, tool: 'bottle' },
+  about: { color: '#ff5590', shakes: 0, tool: 'bottle' },
   projects: { color: '#65fafa', shakes: 3, tool: 'shaker' },
   skills: { color: '#81f795', shakes: 2, tool: 'bottle' },
-  'api-demo': { color: '#c181ff', shakes: 4, tool: 'shaker' },
+  'api-demo': { color: '#c181ff', shakes: 0, tool: 'shaker' },
   contact: { color: '#ffb344', shakes: 1, tool: 'bottle' }
 };
 
@@ -114,6 +116,31 @@ function pourTool(recipe, x, y, tilt) {
   box(-5, -11, 10, 2, white);
   box(-5, -6, 10, 5, bottle ? white : lilac);
   pen.restore();
+}
+
+function finishDrink(id, x, y, slide) {
+  if (id === 'contact') {
+    // La cuenta acompaña al último pedido.
+    const left = x + 13;
+    box(left, y - 8, 15, 10, '#f6dabc');
+    box(left + 2, y - 6, 11, 1, shadow);
+    box(left + 2, y - 4, 7, 1, shadow);
+    box(left + 9, y - 1, 4, 1, '#b84756');
+  }
+  if (id === 'api-demo') {
+    for (let i = 0; i < 7; i++) {
+      const phase = (slide + i / 7) % 1;
+      const offset = Math.sin(i * 5) * 6;
+      box(x + offset, y - 13 - slide * 6 - phase * 19, 2, 2, i % 2 ? palette.x : palette.v);
+    }
+  }
+  if (id === 'skills' && slide < .65) {
+    for (let i = 0; i < 3; i++) {
+      const top = y - 39 + 38 * slide - i * 3;
+      box(x - 6 + i * 5, top, 4, 3, palette.k);
+      box(x - 5 + i * 5, top + 2, 4, 2, palette.i);
+    }
+  }
 }
 
 function drawBartender(time, order, progress = 0) {
@@ -159,6 +186,7 @@ function drawBartender(time, order, progress = 0) {
     pen.scale(1 + slide * .38, 1 + slide * .38);
     drawDrink(pen, order, -10, 0, Math.max(0, Math.min(1, (progress - .52) / .18)));
     pen.restore();
+    if (progress > .73) finishDrink(order, serveX, serveY, slide);
     if (slide > .5) {
       for (const [x, y] of [[serveX - 16, serveY - 21], [serveX + 15, serveY - 14]]) {
         box(x, y - 2, 1, 5, white);

@@ -95,7 +95,13 @@ main { flex: 1; display: flex; flex-direction: column; }
 .backdrop i:nth-child(4) { left: 60%; top: 56%; animation-delay: -1.2s; }
 .backdrop i:nth-child(5) { left: 46%; top: 16%; animation-delay: -2.8s; }
 @keyframes shimmer { 0%, 30% { opacity: .05; } 85% { opacity: 1; } }
-#bartender { width: auto; }
+#bartender {
+  width: min(120cqh, 124%);
+  height: auto;
+  max-height: 100%;
+  top: 80%;
+  transform: translate(-50%, -80%);
+}
 .menu {
   padding: clamp(12px, 2.3vh, 30px) 4vw clamp(22px, 4vh, 48px);
   background: linear-gradient(#1d1025, var(--ink) 50%);
@@ -117,6 +123,7 @@ main { flex: 1; display: flex; flex-direction: column; }
   background: linear-gradient(90deg, transparent, #965174);
 }
 .menu h2::after { transform: rotate(180deg); }
+#question { white-space: nowrap; }
 #question::before, #question::after {
   content: '✦';
   color: var(--pink);
@@ -243,7 +250,7 @@ pre.error { color: var(--pink); }
   .tools button { width: 36px; height: 36px; padding: 6px; }
   .scene { flex-basis: 245px; }
   .menu { padding: 17px 14px 22px; }
-  .menu h2 { font-size: 34px; gap: 0; margin-bottom: 16px; }
+  .menu h2 { font-size: min(8vw, 34px); gap: 0; margin-bottom: 16px; }
   #question::before, #question::after { font-size: 15px; margin: 0 9px; }
   nav { grid-template-columns: repeat(6, 1fr); font-size: 24px; gap: 9px; }
   nav a { grid-column: span 2; gap: 5px; padding: 8px 0 13px; }
@@ -258,7 +265,7 @@ pre.error { color: var(--pink); }
 @media (max-width: 370px) {
   .heart { display: none; }
   nav { font-size: 21px; }
-  .menu h2 { font-size: 29px; }
+  .menu h2 { font-size: 7.5vw; }
 }
 @media (max-height: 620px) and (orientation: landscape) {
   header { padding: 4px 16px; }
@@ -271,4 +278,9 @@ pre.error { color: var(--pink); }
   nav a, nav a:nth-child(n+4) { flex-direction: row; grid-column: span 1; padding: 8px 0 12px; gap: 3px; }
   nav canvas { width: 30px; }
   kbd { display: none; }
+}
+@media (max-height: 620px) and (orientation: landscape) and (max-width: 690px) {
+  nav, nav a:nth-child(n+4) { font-size: 18px; }
+  nav canvas { width: 22px; }
+  h1 small { display: none; }
 }
