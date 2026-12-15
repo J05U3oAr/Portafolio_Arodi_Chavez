@@ -186,8 +186,7 @@ const lounge = (() => {
 
   function approach() {
     if (nearby) {
-      chime([523, 659, 784]);
-      switchView();
+      visitView('#hablar');
     } else {
       destination = counter;
       viewport.focus({ preventScroll: true });

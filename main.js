@@ -7,6 +7,11 @@ const employee = document.querySelector('#employee');
 const menu = [employee, ...book.querySelectorAll('a')];
 const question = document.querySelector('#question');
 const greeting = question.textContent;
+const talk = document.querySelector('#talk');
+const welcome = document.querySelector('#welcome');
+const replies = document.querySelector('#replies');
+const seeMenu = document.querySelector('#see-menu');
+const makeCocktail = document.querySelector('#make-cocktail');
 const motion = document.querySelector('#motion');
 const sound = document.querySelector('#sound');
 const fullscreen = document.querySelector('#fullscreen');
@@ -155,13 +160,37 @@ function turnPage(direction) {
   if (direction) chime([392, 494]);
 }
 
-cover.onclick = () => {
+function openBook() {
   if (order || mixer.active) backToBar();
   turnPage(0);
   book.showModal();
   pages[currentPage].querySelector('a').focus({ preventScroll: true });
   chime([392, 523]);
+}
+
+cover.onclick = seeMenu.onclick = openBook;
+replies.onkeydown = event => {
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+  event.preventDefault();
+  (event.target === seeMenu ? makeCocktail : seeMenu).focus();
 };
+
+function displayConversation(active) {
+  welcome.hidden = replies.hidden = !active;
+  document.querySelector('.menu').hidden = active;
+  if (active) seeMenu.focus({ preventScroll: true });
+}
+
+function endConversation() {
+  if (history.state?.fromLounge) {
+    history.back();
+    return;
+  }
+  backToBar();
+  talk.focus({ preventScroll: true });
+}
+
+document.querySelector('#end-talk').onclick = endConversation;
 
 document.querySelector('#prev').onclick = () => turnPage(-1);
 document.querySelector('#next').onclick = () => turnPage(1);
@@ -196,6 +225,9 @@ function navigate(animate = false) {
   lounge.display(location.hash === '#salon');
   mixer.display(location.hash === '#projects');
   const selected = menu.find(item => item.hash === location.hash);
+  const talking = location.hash === talk.hash;
+  talk.hidden = talking || !!selected || lounge.active;
+  displayConversation(talking);
   order = null;
   question.textContent = greeting;
   for (const item of menu) {
@@ -217,13 +249,18 @@ function navigate(animate = false) {
   restartScene();
 }
 
+function visitView(hash) {
+  const state = lounge.active && hash === talk.hash ? { fromLounge: true } : null;
+  if (order) history.replaceState(state, '', hash);
+  else if (location.hash !== hash) history.pushState(state, '', hash);
+  navigate(order?.id !== hash.slice(1));
+}
+
 document.querySelectorAll('a[href^="#"]').forEach(link => {
   link.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (order) history.replaceState(null, '', link.hash);
-    else if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-    navigate(order?.id !== link.hash.slice(1));
+    visitView(link.hash);
   };
 });
 
@@ -254,6 +291,8 @@ window.onkeydown = event => {
   if (lounge.active) return lounge.keydown(event);
   if (event.repeat) return;
   if (book.open) return;
+  if (event.key === 'Escape' && !welcome.hidden) return endConversation();
+  if (event.key.toLowerCase() === 'e' && !talk.hidden) talk.click();
   if (event.key.toLowerCase() === 'm') cover.click();
   if ((order || mixer.active) && event.key === 'Escape') backToBar();
   menu.find(item => item.getAttribute('aria-keyshortcuts') === event.key)?.click();
