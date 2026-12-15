@@ -654,6 +654,9 @@ main[hidden] { display: none; }
   #controls span:first-child { display: none; }
   #controls span:last-child { display: inline; }
 }
+@media (pointer: coarse) {
+  #approach span { display: none; }
+}
 @media (max-width: 740px) {
   #explore { padding: 0 8px; font-size: 21px; gap: 5px; }
   #explore svg { width: 20px; }

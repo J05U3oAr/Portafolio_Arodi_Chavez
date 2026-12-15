@@ -126,10 +126,9 @@ const lounge = (() => {
     const inRange = Math.hypot(player.x - counter.x, (player.y - counter.y) * 1.45) < 146;
     if (inRange === nearby) return;
     nearby = inRange;
-    action.textContent = nearby ? 'Hablar [E]' : 'Ir a la barra';
     action.classList.toggle('ready', nearby);
     hint.textContent = nearby ? 'El bartender te espera' : 'Acércate al bartender';
-    if (nearby) chime([659, 880]);
+    if (nearby && destination !== counter) chime([659, 880]);
   }
 
   function paint(time, moving) {
@@ -174,8 +173,14 @@ const lounge = (() => {
   function update(time) {
     const seconds = Math.min(.05, Math.max(0, (time - previousTime) / 1000));
     previousTime = time;
+    const approaching = destination === counter;
     const moving = move(seconds);
     proximity();
+    // Walking near the counter by yourself never starts a conversation.
+    if (approaching && !destination && nearby) {
+      visitView('#hablar');
+      return;
+    }
     if (moving || (animated && time - lastPaint > 65)) {
       paint(time, moving);
       lastPaint = time;
@@ -228,7 +233,7 @@ const lounge = (() => {
       held.add(key);
     } else if (!event.repeat && key === 'escape') {
       switchView();
-    } else if (!event.repeat && key === 'e' && nearby) {
+    } else if (!event.repeat && key === 'e') {
       approach();
     }
   }

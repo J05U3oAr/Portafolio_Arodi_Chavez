@@ -124,7 +124,8 @@ function tick(time) {
   if (dialog.open || book.open) return;
   if (lounge.active) {
     lounge.update(time);
-    frame = requestAnimationFrame(tick);
+    // Arriving at the counter can switch views and start a new frame loop.
+    if (lounge.active) frame = requestAnimationFrame(tick);
     return;
   }
   if (order) {

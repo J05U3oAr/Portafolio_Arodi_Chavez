@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#100d20">
   <title>Arodi Chávez · Desarrollador Fullstack Junior</title>
   <meta name="description" content="Conoce a Arodi Chávez, desarrollador fullstack junior de Guatemala. Explora proyectos, habilidades y una simulación de API desde la barra.">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=entrada">
   <script defer src="drinks.js"></script>
   <script defer src="mix-art.js"></script>
   <script defer src="bartender.js"></script>
   <script defer src="guest.js"></script>
-  <script defer src="lounge.js"></script>
+  <script defer src="lounge.js?v=entrada"></script>
   <script defer src="mixer.js"></script>
-  <script defer src="main.js"></script>
+  <script defer src="main.js?v=entrada"></script>
   <script defer src="demo.js"></script>
 </head>
 <body>
@@ -63,7 +63,7 @@
         <h2 id="walk-hint" role="status">Acércate al bartender</h2>
         <p id="controls"><span>WASD, flechas o clic para moverte</span><span>Toca el suelo para moverte</span></p>
       </div>
-      <button id="approach">Ir a la barra</button>
+      <button id="approach" aria-keyshortcuts="E" aria-label="Hablar con el bartender">Hablar <span>[E]</span></button>
     </div>
   </div>
   <main hidden>
