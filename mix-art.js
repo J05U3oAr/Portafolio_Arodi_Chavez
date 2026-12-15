@@ -6,12 +6,18 @@ const spirits = {
   'Node.js':  ['#efffc7', '#a7ea55', '#3fa648', '#16574b'],
   JavaScript: ['#fffec8', '#ffdf48', '#ea9123', '#9c4025'],
   React:      ['#cefff8', '#3cefe2', '#139eb9', '#224577'],
+  Rust:       ['#ffe6ca', '#ff9260', '#c64a27', '#782238'],
+  Blender:    ['#fff2b9', '#ffc44a', '#ed7822', '#a33237'],
+  Python:     ['#dafffe', '#51c0ff', '#2477a4', '#243964'],
   Kotlin:     ['#ffddf9', '#f884dc', '#bd409f', '#631f73'],
   Android:    ['#ccffdc', '#51ed98', '#12ad7d', '#125859'],
   TypeScript: ['#d6efff', '#6fbaff', '#3360ef', '#272478'],
   'C++':      ['#ffe1c7', '#ff7261', '#d52e49', '#831640'],
   ASCII:      ['#ffe3ed', '#ff83a5', '#eb3674', '#8a1752'],
-  Vite:       ['#fde1ff', '#c58aff', '#9741ea', '#502283']
+  Vite:       ['#fde1ff', '#c58aff', '#9741ea', '#502283'],
+  FastAPI:    ['#d4fff7', '#39e2bc', '#0d9889', '#105068'],
+  Zustand:    ['#fff1da', '#e3a4ff', '#8649c6', '#422668'],
+  Storybook:  ['#ffdfec', '#ff7299', '#ed246c', '#75164c']
 };
 
 function drawBottle(ctx, name, shape) {

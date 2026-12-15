@@ -59,7 +59,9 @@ const mixer = (() => {
     restartScene();
   }
 
-  Object.keys(spirits).forEach((name, i) => {
+  const ingredients = Object.keys(spirits);
+  const perRack = Math.ceil(ingredients.length / racks.length);
+  ingredients.forEach((name, i) => {
     const button = document.createElement('button');
     const canvas = document.createElement('canvas');
     canvas.width = 20;
@@ -71,7 +73,7 @@ const mixer = (() => {
     button.append(canvas, label);
     button.style.setProperty('--liquid', spirits[name][1]);
     button.onclick = () => choose(name);
-    racks[Math.floor(i / 6)].append(button);
+    racks[Math.floor(i / perRack)].append(button);
     bottles.set(name, button);
   });
 
