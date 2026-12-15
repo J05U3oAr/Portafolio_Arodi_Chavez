@@ -14,6 +14,7 @@ const seeMenu = document.querySelector('#see-menu');
 const makeCocktail = document.querySelector('#make-cocktail');
 const motion = document.querySelector('#motion');
 const sound = document.querySelector('#sound');
+const voice = document.querySelector('#bartender-voice');
 const fullscreen = document.querySelector('#fullscreen');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const served = document.querySelector('#served').getContext('2d');
@@ -30,6 +31,21 @@ let order = null;
 let frame;
 let lastDraw = -100;
 let audio;
+
+function stopGreeting() {
+  voice.pause();
+  voice.currentTime = 0;
+}
+
+function playGreeting() {
+  if (sound.ariaPressed !== 'true') return;
+  // The same line is always visible if playback is blocked or interrupted.
+  voice.play().catch(() => {});
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopGreeting();
+});
 
 function chime(notes) {
   if (sound.ariaPressed !== 'true') return;
@@ -54,7 +70,9 @@ sound.onclick = () => {
   const active = sound.ariaPressed !== 'true';
   sound.ariaPressed = String(active);
   sound.title = active ? 'Silenciar sonido' : 'Activar sonido';
-  chime([523, 659, 784]);
+  if (!active) stopGreeting();
+  else if (!welcome.hidden) playGreeting();
+  else chime([523, 659, 784]);
 };
 
 fullscreen.hidden = !document.fullscreenEnabled;
@@ -161,6 +179,7 @@ function turnPage(direction) {
 }
 
 function openBook() {
+  stopGreeting();
   if (order || mixer.active) backToBar();
   turnPage(0);
   book.showModal();
@@ -176,9 +195,13 @@ replies.onkeydown = event => {
 };
 
 function displayConversation(active) {
+  stopGreeting();
   welcome.hidden = replies.hidden = !active;
   document.querySelector('.menu').hidden = active;
-  if (active) seeMenu.focus({ preventScroll: true });
+  if (active) {
+    seeMenu.focus({ preventScroll: true });
+    playGreeting();
+  }
 }
 
 function endConversation() {
