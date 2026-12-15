@@ -198,7 +198,10 @@ function navigate(animate = false) {
   }
   if (selected && !mixer.active) {
     const id = selected.hash.slice(1);
-    if (selected === employee || !animate || !animated || prepared.has(id)) {
+    const special = mixer.specials.get(selected.hash);
+    if (special) {
+      mixer.showProjects(special);
+    } else if (selected === employee || !animate || !animated || prepared.has(id)) {
       showSection(id);
     } else {
       cover.focus({ preventScroll: true });
@@ -249,7 +252,7 @@ window.onkeydown = event => {
   if (book.open) return;
   if (event.key.toLowerCase() === 'm') cover.click();
   if ((order || mixer.active) && event.key === 'Escape') backToBar();
-  if (/^[1-5]$/.test(event.key)) menu[Number(event.key) - 1].click();
+  menu.find(item => item.getAttribute('aria-keyshortcuts') === event.key)?.click();
 };
 setMotion(animated);
 navigate();

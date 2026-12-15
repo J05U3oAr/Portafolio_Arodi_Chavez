@@ -395,7 +395,7 @@ pre.error { color: var(--pink); }
   gap: 24px;
   background: linear-gradient(90deg, #e8c18a, #ffedc6 7%, #fce7be 89%, #ca9969);
 }
-.illustration canvas {
+.illustration > canvas, .mix-icon {
   width: clamp(100px, min(19vw, 24vh), 210px);
   padding: 18px;
   background: radial-gradient(circle, #543057, #2b193a 65%, #170d24);
@@ -403,6 +403,7 @@ pre.error { color: var(--pink); }
   border: 5px double #d4945d;
   box-shadow: 0 4px #c28957;
 }
+.mix-icon canvas { display: block; width: 100%; }
 .illustration h3 { font-size: clamp(30px, 4vw, 44px); color: var(--leather); }
 .recipe {
   background: linear-gradient(90deg, #c39465, #fae0b6 9%, #ffedc8 95%, #e9c38e);
@@ -416,6 +417,9 @@ pre.error { color: var(--pink); }
   margin-top: 12px;
 }
 .recipe p { margin: 14px 0 24px; max-width: 27ch; line-height: 1.45; }
+.ingredients { color: var(--leather); font: 26px/1 var(--pixel); margin-top: 10px; }
+.spread[data-mix] .recipe h2::after { display: none; }
+.spread[data-mix] .recipe p { margin-top: 10px; }
 .recipe a { padding: 8px 22px; font: 30px/1 var(--pixel); }
 .recipe a:focus-visible { outline-color: #812343; }
 .pager {
@@ -441,7 +445,7 @@ pre.error { color: var(--pink); }
     outline-offset: -9px;
   }
   .illustration { gap: 10px; padding: 32px 0 14px; }
-  .illustration canvas { width: clamp(100px, 20svh, 150px); padding: 14px; }
+  .illustration > canvas, .mix-icon { width: clamp(100px, 20svh, 150px); padding: 14px; }
   .recipe { padding: 0 23px 25px; }
   .recipe h2::after { display: none; }
   .recipe p { font-size: 15px; margin: 8px 0 15px; }
@@ -449,8 +453,16 @@ pre.error { color: var(--pink); }
   .spread::after { inset: 0; }
   #close-book { top: 15px; right: 15px; width: 40px; }
 }
+@media (max-height: 625px) and (orientation: portrait) {
+  .spread[data-mix] .illustration { padding: 20px 0 6px; gap: 5px; }
+  .spread[data-mix] .recipe h2 { font-size: 30px; }
+  .ingredients { font-size: 22px; margin-top: 5px; }
+  .spread[data-mix] .recipe p { margin: 6px 0 10px; font-size: 14px; }
+}
 @media (max-height: 520px) and (orientation: landscape) {
   .illustration, .recipe { min-height: 0; padding: 32px 16px 18px; gap: 6px; }
+  .ingredients { margin-top: 0; font-size: 21px; }
+  .spread[data-mix] .recipe p { margin-top: 0; }
   .recipe h2, .illustration h3 { font-size: 28px; }
   .recipe h2::after { display: none; }
   .recipe p { font-size: 13px; margin: 2px 0; }
@@ -458,6 +470,11 @@ pre.error { color: var(--pink); }
   .pager { padding: 13px 0 9px; font-size: 20px; }
   #book button { height: 35px; width: 38px; }
   #close-book { top: 10px; right: 10px; }
+}
+@media (max-height: 345px) and (orientation: landscape) {
+  .spread[data-mix] .recipe { gap: 3px; padding-block: 34px 14px; }
+  .spread[data-mix] .recipe h2 { font-size: 24px; }
+  .spread[data-mix] .recipe p { line-height: 1.2; }
 }
 
 /* Isometric lounge */

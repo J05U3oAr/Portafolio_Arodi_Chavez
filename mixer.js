@@ -20,14 +20,25 @@ const mixer = (() => {
     return projects.filter(project => names.every(name => project.stack.has(name)));
   }
 
-  function currentMix() {
-    const garnish = matches.length === 1 ? matches[0].card.dataset.garnish : undefined;
-    return { names: selection, garnish };
+  function makeMix(names) {
+    const projects = findProjects(names);
+    const garnish = projects.length === 1 ? projects[0].card.dataset.garnish : undefined;
+    return { names, projects, garnish };
   }
 
+  const specials = new Map();
+  for (const page of document.querySelectorAll('#book [data-mix]')) {
+    const mix = makeMix(page.dataset.mix.split(','));
+    specials.set(page.querySelector('a').hash, mix);
+    page.querySelector('.ingredients').textContent = mix.names.join(' + ');
+    drawMix(page.querySelector('canvas').getContext('2d'), mix);
+  }
+
+  let currentMix;
   function update() {
     const [first, second] = selection;
-    matches = findProjects(selection);
+    currentMix = makeMix(selection);
+    matches = currentMix.projects;
     for (const [name, bottle] of bottles) {
       const selected = selection.includes(name);
       const compatible = first && !second && !selected && matches.some(p => p.stack.has(name));
@@ -96,29 +107,29 @@ const mixer = (() => {
   function draw(time) {
     const progress = pouringSince === null || !animated ? 1 : Math.min(1, Math.max(0, time - pouringSince) / 850);
     if (progress === 1) pouringSince = null;
-    drawBartender(animated ? time : 0, null, progress, currentMix());
+    drawBartender(animated ? time : 0, null, progress, currentMix);
   }
 
-  function showProjects(all) {
-    const filtered = all ? projects : matches;
+  function showProjects(mix) {
+    const filtered = mix ? mix.projects : projects;
     for (const project of projects) {
       project.card.hidden = !filtered.includes(project);
       for (const tag of project.card.querySelectorAll('.stack-tag')) {
-        tag.classList.toggle('ingredient', !all && selection.includes(tag.textContent.trim()));
+        tag.classList.toggle('ingredient', !!mix && mix.names.includes(tag.textContent.trim()));
       }
     }
-    showSection('projects', all ? null : currentMix());
+    showSection('projects', mix);
   }
 
-  results.onclick = () => showProjects(false);
-  document.querySelector('#all-projects').onclick = () => showProjects(true);
+  results.onclick = () => showProjects(currentMix);
+  document.querySelector('#all-projects').onclick = () => showProjects(null);
   document.querySelector('#exit-mix').onclick = () => backToBar();
   clear.onclick = () => {
     display(true);
     restartScene();
   };
   return {
-    display, draw,
+    display, draw, specials, showProjects,
     get active() { return !shelves.hidden; },
     get pouring() { return pouringSince !== null; }
   };
