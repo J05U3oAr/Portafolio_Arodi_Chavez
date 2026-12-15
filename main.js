@@ -97,9 +97,7 @@ function tick(time) {
     frame = requestAnimationFrame(tick);
     return;
   }
-  if (mixer.active) {
-    mixer.draw(time);
-  } else if (order) {
+  if (order) {
     const elapsed = time - order.started;
     const progress = Math.max(0, Math.min(1, elapsed / 1420));
     drawBartender(time, order.id, progress);
@@ -107,8 +105,9 @@ function tick(time) {
       showSection(order.id);
       return;
     }
-  } else if (time - lastDraw > 70 || !animated) {
-    drawBartender(animated ? time : 0);
+  } else if (mixer.pouring || time - lastDraw > 70 || !animated) {
+    if (mixer.active) mixer.draw(time);
+    else drawBartender(animated ? time : 0);
     lastDraw = time;
   }
   if (animated) frame = requestAnimationFrame(tick);
@@ -116,6 +115,7 @@ function tick(time) {
 
 function restartScene() {
   cancelAnimationFrame(frame);
+  lastDraw = -100;
   tick(performance.now());
 }
 

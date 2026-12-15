@@ -231,6 +231,8 @@ main { flex: 1; display: flex; flex-direction: column; }
   text-align: center;
   font: clamp(12px, 1.1vw, 16px)/1.5 var(--mono);
 }
+.menu a { text-decoration: underline; text-underline-offset: 3px; }
+.menu a:hover { color: var(--pink); }
 .paused * { animation: none !important; transition: none !important; }
 
 dialog {
@@ -697,6 +699,10 @@ main[hidden] { display: none; }
   .mix-status p { margin: 3px auto 0; font-size: clamp(10px, 3vw, 13px); }
   .mix-actions { gap: 5px; }
   #mix-panel button { font-size: clamp(18px, 5vw, 23px); padding: 8px 5px; }
+}
+@media (max-width: 360px) {
+  #mix-panel:not([hidden]), .mix-actions { gap: 4px; }
+  #mix-panel button { font-size: 17px; padding: 10px 4px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   #mix-panel:not([hidden]) { grid-template-columns: auto 1fr auto; gap: 5px; padding: 6px 1vw; }

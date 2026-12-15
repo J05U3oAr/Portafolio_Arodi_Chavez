@@ -32,7 +32,7 @@ const mixer = (() => {
     }
     clear.disabled = !first;
     results.hidden = !second || !matches.length;
-    results.textContent = matches.length === 1 ? 'Ver proyecto →' : 'Ver mezcla →';
+    results.textContent = matches.length === 1 ? 'Ver proyecto →' : 'Ver proyectos →';
     if (!first) {
       title.textContent = 'Crea tu trago';
       hint.textContent = 'Elige dos botellas para descubrir un proyecto.';
@@ -87,7 +87,7 @@ const mixer = (() => {
   }
 
   function draw(time) {
-    const progress = pouringSince === null || !animated ? 1 : Math.min(1, (time - pouringSince) / 850);
+    const progress = pouringSince === null || !animated ? 1 : Math.min(1, Math.max(0, time - pouringSince) / 850);
     if (progress === 1) pouringSince = null;
     drawBartender(animated ? time : 0, null, progress, selection);
   }
@@ -110,5 +110,9 @@ const mixer = (() => {
     display(true);
     restartScene();
   };
-  return { display, draw, get active() { return !shelves.hidden; } };
+  return {
+    display, draw,
+    get active() { return !shelves.hidden; },
+    get pouring() { return pouringSince !== null; }
+  };
 })();
