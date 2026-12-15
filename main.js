@@ -258,7 +258,7 @@ book.ontouchend = event => {
 function navigate(animate = false) {
   if (book.open) book.close();
   if (dialog.open) dialog.close();
-  lounge.display(location.hash === '#salon');
+  lounge.display(!location.hash || location.hash === '#salon');
   mixer.display(location.hash === '#projects');
   const selected = menu.find(item => item.hash === location.hash);
   const talking = location.hash === talk.hash;
@@ -333,5 +333,7 @@ window.onkeydown = event => {
   if ((order || mixer.active) && event.key === 'Escape') backToBar();
   menu.find(item => item.getAttribute('aria-keyshortcuts') === event.key)?.click();
 };
+// A reload on the old landing URL should start at the entrance too.
+if (location.hash === '#hero') history.replaceState(null, '', '#salon');
 setMotion(animated);
 navigate();

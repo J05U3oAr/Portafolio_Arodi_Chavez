@@ -1,13 +1,17 @@
 const lounge = (() => {
   const room = document.querySelector('#room');
   const world = document.querySelector('#world');
+  const interior = world.querySelector('img');
   const viewport = document.querySelector('#viewport');
   const canvas = document.querySelector('#actors');
   const ctx = canvas.getContext('2d');
   const action = document.querySelector('#approach');
   const toggle = document.querySelector('#explore');
   const hint = document.querySelector('#walk-hint');
-  const player = { x: 1000, y: 635, facing: -1, back: false, stride: 0 };
+  const stairs = { x: 1400, y: 722 };
+  const landing = { x: 1330, y: 655 };
+  const carpet = { x: 1000, y: 565 };
+  const player = { ...carpet, facing: -1, back: true, stride: 0 };
   const counter = { x: 609, y: 472 };
   const held = new Set();
   const directions = {
@@ -17,7 +21,7 @@ const lounge = (() => {
   let destination;
   let nearby = false;
   let visited = false;
-  let previousTime;
+  let previousTime = performance.now();
   let lastPaint = -100;
   let zoom = 1;
 
@@ -64,7 +68,25 @@ const lounge = (() => {
       Math.round(top * zoom) + 'px) scale(' + zoom + ')';
   }
 
+  function walkIn() {
+    Object.assign(player, stairs);
+    destination = landing;
+  }
+
+  function cancelRoute() {
+    if (destination === landing) Object.assign(player, landing);
+    destination = null;
+  }
+
   function move(seconds) {
+    const walkingIn = destination === landing || destination === carpet;
+    if (walkingIn && !animated) {
+      destination = null;
+      Object.assign(player, carpet);
+      positionCamera();
+      return true;
+    }
+    if (walkingIn && !interior.complete) return false;
     let dx = 0;
     let dy = 0;
     for (const key of held) {
@@ -79,7 +101,10 @@ const lounge = (() => {
     if (!distance) return false;
     const speed = 340 * seconds;
     const step = destination ? Math.min(distance, speed) : speed;
-    const next = floorPoint(player.x + dx * step / distance, player.y + dy * step / distance);
+    const x = player.x + dx * step / distance;
+    const y = player.y + dy * step / distance;
+    // Only the short climb from the stairs starts outside the playable floor.
+    const next = destination === landing ? { x, y } : floorPoint(x, y);
     // Keep a steep edge beside a chair from pulling the visitor up the screen.
     if (Math.abs(next.y - player.y) > speed && !destination) return false;
     const advance = Math.hypot(next.x - player.x, next.y - player.y);
@@ -92,7 +117,7 @@ const lounge = (() => {
       positionCamera();
     }
     if (destination && Math.hypot(destination.x - player.x, destination.y - player.y) < 1) {
-      destination = null;
+      destination = destination === landing ? carpet : null;
     }
     return advance > .01;
   }
@@ -125,7 +150,7 @@ const lounge = (() => {
     ctx.drawImage(stage, 29, 89, 20, 14, 479, 292, 34, 24);
     ctx.drawImage(stage, 95, 89, 20, 14, 589, 265, 34, 24);
 
-    if (destination) {
+    if (destination && destination !== landing && destination !== carpet) {
       ctx.strokeStyle = '#ffecb3';
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -159,7 +184,7 @@ const lounge = (() => {
 
   function resetInput() {
     held.clear();
-    destination = null;
+    cancelRoute();
   }
 
   function display(active) {
@@ -167,8 +192,9 @@ const lounge = (() => {
     room.hidden = !active;
     document.querySelector('main').hidden = active;
     document.body.classList.toggle('exploring', active);
-    toggle.querySelector('span').textContent = active ? 'Salir' : visited ? 'Volver al bar' : 'Explorar bar';
+    toggle.querySelector('span').textContent = active ? 'Ver barra' : visited ? 'Volver al bar' : 'Explorar bar';
     if (active) {
+      if (!visited && animated) walkIn();
       visited = true;
       previousTime = performance.now();
       positionCamera();
@@ -185,6 +211,7 @@ const lounge = (() => {
   }
 
   function approach() {
+    cancelRoute();
     if (nearby) {
       visitView('#hablar');
     } else {
@@ -197,7 +224,7 @@ const lounge = (() => {
     const key = event.key.toLowerCase();
     if (Object.hasOwn(directions, key)) {
       event.preventDefault();
-      destination = null;
+      cancelRoute();
       held.add(key);
     } else if (!event.repeat && key === 'escape') {
       switchView();
@@ -213,6 +240,7 @@ const lounge = (() => {
     if (x > 438 && x < 675 && y > 120 && y < 355) {
       approach();
     } else {
+      cancelRoute();
       destination = floorPoint(x, y);
     }
   };

@@ -27,7 +27,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 7H5V5H19V7H21V11H22V19H18L15 16H9L6 19H2V11H3ZM8 9V15M5 12H11M15 13H17M17 10H19"/>
         </svg>
-        <span>Explorar bar</span>
+        <span>Ver barra</span>
       </button>
       <button id="sound" aria-label="Sonido" aria-pressed="false" title="Activar sonido">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -51,7 +51,7 @@
     </div>
   </header>
   <audio id="bartender-voice" src="Media/saludo.mp3" preload="auto"></audio>
-  <div id="room" hidden>
+  <div id="room">
     <div id="viewport" tabindex="-1" aria-label="Salón del bar" role="region" aria-describedby="controls">
       <div id="world">
         <img src="Media/interior.png" draggable="false" alt="Bar isométrico con el bartender detrás del mostrador, arriba a la izquierda.">
@@ -66,7 +66,7 @@
       <button id="approach">Ir a la barra</button>
     </div>
   </div>
-  <main>
+  <main hidden>
     <div class="scene">
       <div class="backdrop" aria-hidden="true">
         <i></i><i></i><i></i><i></i><i></i>
