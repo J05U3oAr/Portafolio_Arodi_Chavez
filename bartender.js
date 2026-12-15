@@ -154,7 +154,9 @@ function drawBartender(time, order, progress = 0, mix = null) {
   const tilt = Math.max(0, Math.min(1, (progress - .43) * 10, (.78 - progress) * 10));
   const toolX = Math.round(105 - rise * 10 + shake * 6);
   const toolY = Math.round(95 - rise * 39 - shake * 6);
-  const slide = Math.max(0, (progress - .73) / .27);
+  // Pull the existing glass back from the guest before adding a layer.
+  const pullBack = mix ? Math.max(0, 1 - progress / .34) : 0;
+  const slide = Math.max(pullBack, (progress - .73) / .27);
   const serveX = Math.round(61 + 11 * Math.sin(slide * Math.PI / 2));
   const serveY = Math.round(99 + 10 * slide);
   const leftX = Math.round(39 + 12 * Math.sin(progress * Math.PI));
@@ -199,7 +201,7 @@ function drawBartender(time, order, progress = 0, mix = null) {
     }
     pen.restore();
     if (progress > .73) finishDrink(order, serveX, serveY, slide);
-    if (slide > .5 && (!mix || mix.length === 2)) {
+    if (slide > .5 && (!mix || (mix.length === 2 && fill === 1))) {
       for (const [x, y] of [[serveX - 16, serveY - 21], [serveX + 15, serveY - 14]]) {
         box(x, y - 2, 1, 5, white);
         box(x - 2, y, 5, 1, white);

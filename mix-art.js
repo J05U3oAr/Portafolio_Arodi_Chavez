@@ -76,14 +76,15 @@ function drawMix(ctx, names, fill = 1) {
   rows.forEach((row, i) => {
     for (let x = 0; x < row.length; x++) {
       const pixel = row[x];
-      if (pixel === ' ' || (names.length < 2 && !'wgb'.includes(pixel))) continue;
+      if (pixel === ' ' || ((names.length < 2 || fill < 1) && !'wgb'.includes(pixel))) continue;
       ctx.fillStyle = palette[pixel];
       ctx.fillRect(x, i + 2, 1, 1);
     }
   });
   names.forEach((name, layer) => {
     const colors = spirits[name];
-    const height = layer === names.length - 1 ? Math.round(5 * fill) : 5;
+    const depth = layer === 0 ? 5 : 4;
+    const height = layer === names.length - 1 ? Math.round(depth * fill) : depth;
     for (let i = 0; i < height; i++) {
       const y = 17 - layer * 5 - i;
       const inset = y < 11 ? 3 : 4;
