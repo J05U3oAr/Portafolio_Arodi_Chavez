@@ -1,6 +1,9 @@
 // The model uses a 144 × 120 stage. Its counter line is at y = 96.
 const stage = document.querySelector('#bartender');
 const pen = stage.getContext('2d');
+const mixSprite = document.createElement('canvas');
+mixSprite.width = mixSprite.height = 20;
+const mixPen = mixSprite.getContext('2d');
 const ink = '#160f29';
 const shade = '#68618a';
 const shadow = '#3f365d';
@@ -142,8 +145,10 @@ function finishDrink(id, x, y, slide) {
   }
 }
 
-function drawBartender(time, order, progress = 0) {
-  const recipe = recipes[order];
+function drawBartender(time, order, progress = 0, mix = null) {
+  const recipe = mix?.length
+    ? { color: spirits[mix.at(-1)][1], shakes: 1, tool: 'bottle' }
+    : recipes[order];
   const rise = Math.min(1, progress / .18, (1 - progress) / .24);
   const shake = recipe && progress < .45 ? Math.sin(progress * recipe.shakes * Math.PI * 2 / .45) * rise : 0;
   const tilt = Math.max(0, Math.min(1, (progress - .43) * 10, (.78 - progress) * 10));
@@ -178,15 +183,23 @@ function drawBartender(time, order, progress = 0) {
     }
   }
   hand(toolX, toolY, 1);
-  if (recipe && progress >= .4) {
+  if (mix || (recipe && progress >= .4)) {
     oval(serveX, serveY, 12, 2, '#160f2988');
     pen.save();
     pen.translate(serveX, serveY);
     pen.scale(1 + slide * .38, 1 + slide * .38);
-    drawDrink(pen, order, -10, 0, Math.max(0, Math.min(1, (progress - .52) / .18)));
+    const fill = Math.max(0, Math.min(1, (progress - .52) / .18));
+    if (mix) {
+      mixPen.clearRect(0, 0, 20, 20);
+      drawMix(mixPen, mix, fill);
+      pen.imageSmoothingEnabled = false;
+      pen.drawImage(mixSprite, -10, -20);
+    } else {
+      drawDrink(pen, order, -10, 0, fill);
+    }
     pen.restore();
     if (progress > .73) finishDrink(order, serveX, serveY, slide);
-    if (slide > .5) {
+    if (slide > .5 && (!mix || mix.length === 2)) {
       for (const [x, y] of [[serveX - 16, serveY - 21], [serveX + 15, serveY - 14]]) {
         box(x, y - 2, 1, 5, white);
         box(x - 2, y, 5, 1, white);
