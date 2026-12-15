@@ -265,6 +265,7 @@ dialog::backdrop { background: #090519b8; backdrop-filter: blur(4px); }
 h3, .skill-category-name { font: 34px/1.1 var(--pixel); color: var(--pink); }
 .project-card:not([hidden]) ~ .project-card { border-top: 2px dashed var(--edge); margin-top: 24px; padding-top: 24px; }
 .project-num { margin-bottom: 7px; }
+.project-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .project-stack, .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .skill-tags { margin: 8px 0 20px; }
 .stack-tag, .skill-tag { background: #33284e; padding: 4px 9px; font: 14px/1.5 var(--mono); }
