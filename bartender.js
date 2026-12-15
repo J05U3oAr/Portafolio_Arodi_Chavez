@@ -146,8 +146,8 @@ function finishDrink(id, x, y, slide) {
 }
 
 function drawBartender(time, order, progress = 0, mix = null) {
-  const recipe = mix?.length
-    ? { color: spirits[mix.at(-1)][1], shakes: 1, tool: 'bottle' }
+  const recipe = mix?.names.length
+    ? { color: spirits[mix.names.at(-1)][1], shakes: 1, tool: 'bottle' }
     : recipes[order];
   const rise = Math.min(1, progress / .18, (1 - progress) / .24);
   const shake = recipe && progress < .45 ? Math.sin(progress * recipe.shakes * Math.PI * 2 / .45) * rise : 0;
@@ -201,7 +201,7 @@ function drawBartender(time, order, progress = 0, mix = null) {
     }
     pen.restore();
     if (progress > .73) finishDrink(order, serveX, serveY, slide);
-    if (slide > .5 && (!mix || (mix.length === 2 && fill === 1))) {
+    if (slide > .5 && (!mix || (mix.names.length === 2 && fill === 1))) {
       for (const [x, y] of [[serveX - 16, serveY - 21], [serveX + 15, serveY - 14]]) {
         box(x, y - 2, 1, 5, white);
         box(x - 2, y, 5, 1, white);

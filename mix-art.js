@@ -57,15 +57,44 @@ function drawBottle(ctx, name, shape) {
   rect(14 - radius, 30, 2 * radius - 8, 1, mid);
 }
 
+const garnishes = {
+  citrus: [
+    '    ooo   ',
+    '  oyayyo  ',
+    ' oyaaayyo ',
+    ' ayaoaayo ',
+    ' ayyyyyyo ',
+    '   oyyo   '
+  ],
+  planet: [
+    '   xvv    ',
+    '  xcvvu  a',
+    ' xccvvuaa ',
+    ' vvvuaay  ',
+    ' vuaayun  ',
+    ' aayuun   ',
+    'a  unn    '
+  ],
+  chat: [
+    ' cccccccc ',
+    'chhhhhhhhc',
+    'chhhhhhhhc',
+    'chdhdhdhhc',
+    'chhhhhhhhc',
+    ' cchccccc ',
+    '  c       '
+  ]
+};
+
 // Both the counter and the project window use this 20 × 20 sprite.
-function drawMix(ctx, names, fill = 1) {
+function drawMix(ctx, { names, garnish = 'citrus' }, fill = 1) {
   const rows = [
-    '     ww       ooo   ',
-    '      ww    oyayyo  ',
-    '       ww  oyaaayyo ',
-    '        w  ayaoaayo ',
-    '  wwwwwwwwwwwwwwyo  ',
-    '  wg     w   gygo   ',
+    '     ww             ',
+    '      ww            ',
+    '       ww           ',
+    '        w           ',
+    '  wwwwwwwwwwwwww    ',
+    '  wg     w     gb   ',
     '  wghhggwwgggwwgb   ',
     '  w             b   ',
     '  w             b   ',
@@ -79,14 +108,20 @@ function drawMix(ctx, names, fill = 1) {
     '   wgwwwwggggggb    ',
     '   gbbbbbbbbbbbb    '
   ];
-  rows.forEach((row, i) => {
-    for (let x = 0; x < row.length; x++) {
-      const pixel = row[x];
-      if (pixel === ' ' || ((names.length < 2 || fill < 1) && !'wgb'.includes(pixel))) continue;
-      ctx.fillStyle = palette[pixel];
-      ctx.fillRect(x, i + 2, 1, 1);
-    }
-  });
+  function paint(sprite, left, top) {
+    sprite.forEach((row, i) => {
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] === ' ') continue;
+        ctx.fillStyle = palette[row[x]];
+        ctx.fillRect(left + x, top + i, 1, 1);
+      }
+    });
+  }
+  if (names.length === 2 && fill === 1) {
+    const art = garnishes[garnish];
+    paint(art, 10, 7 - art.length);
+  }
+  paint(rows, 0, 2);
   names.forEach((name, layer) => {
     const colors = spirits[name];
     const depth = layer === 0 ? 5 : 4;

@@ -20,6 +20,11 @@ const mixer = (() => {
     return projects.filter(project => names.every(name => project.stack.has(name)));
   }
 
+  function currentMix() {
+    const garnish = matches.length === 1 ? matches[0].card.dataset.garnish : undefined;
+    return { names: selection, garnish };
+  }
+
   function update() {
     const [first, second] = selection;
     matches = findProjects(selection);
@@ -91,7 +96,7 @@ const mixer = (() => {
   function draw(time) {
     const progress = pouringSince === null || !animated ? 1 : Math.min(1, Math.max(0, time - pouringSince) / 850);
     if (progress === 1) pouringSince = null;
-    drawBartender(animated ? time : 0, null, progress, selection);
+    drawBartender(animated ? time : 0, null, progress, currentMix());
   }
 
   function showProjects(all) {
@@ -102,7 +107,7 @@ const mixer = (() => {
         tag.classList.toggle('ingredient', !all && selection.includes(tag.textContent.trim()));
       }
     }
-    showSection('projects', all ? null : selection);
+    showSection('projects', all ? null : currentMix());
   }
 
   results.onclick = () => showProjects(false);

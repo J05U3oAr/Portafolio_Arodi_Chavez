@@ -71,7 +71,7 @@ function showSection(id, mix = null) {
   order = null;
   question.textContent = greeting;
   const link = menu.find(item => item.hash === '#' + id);
-  document.querySelector('#section-title').textContent = mix ? mix.join(' + ') : link === employee
+  document.querySelector('#section-title').textContent = mix ? mix.names.join(' + ') : link === employee
     ? 'Empleado del mes' : link.closest('.recipe').querySelector('h2').textContent;
   document.querySelectorAll('section').forEach(section => {
     section.hidden = section.id !== id;
