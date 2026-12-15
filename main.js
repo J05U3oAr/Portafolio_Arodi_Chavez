@@ -31,6 +31,8 @@ let order = null;
 let frame;
 let lastDraw = -100;
 let audio;
+let lookTarget = 0;
+let gaze = 0;
 
 function stopGreeting() {
   voice.pause();
@@ -136,7 +138,11 @@ function tick(time) {
     }
   } else if (mixer.pouring || time - lastDraw > 70 || !animated) {
     if (mixer.active) mixer.draw(time);
-    else drawBartender(animated ? time : 0);
+    else {
+      // Two small steps keep the eye movement aligned with the pixel art.
+      gaze = animated ? gaze + Math.sign(lookTarget - gaze) * .5 : 0;
+      drawBartender(animated ? time : 0, null, 0, null, gaze);
+    }
     lastDraw = time;
   }
   if (animated) frame = requestAnimationFrame(tick);
@@ -188,6 +194,11 @@ function openBook() {
 }
 
 cover.onclick = seeMenu.onclick = openBook;
+for (const [choice, direction] of [[seeMenu, -1], [makeCocktail, 1]]) {
+  choice.onpointerenter = choice.onfocus = () => { lookTarget = direction; };
+  choice.onpointerleave = choice.onblur = () => { lookTarget = 0; };
+}
+
 replies.onkeydown = event => {
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
   event.preventDefault();
@@ -202,6 +213,8 @@ function displayConversation(active) {
     seeMenu.focus({ preventScroll: true });
     playGreeting();
   }
+  // Face the guest until they point to a reply or change the focus.
+  lookTarget = gaze = 0;
 }
 
 function endConversation() {

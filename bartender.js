@@ -26,7 +26,7 @@ function oval(x, y, rx, ry, color) {
   }
 }
 
-function head(blink, gaze) {
+function head(blink, gaze, eyeOffset) {
   oval(72, 40, 20, 21, ink);
   oval(72, 40, 18, 19, shade);
   oval(72, 38, 18, 17, lilac);
@@ -39,8 +39,8 @@ function head(blink, gaze) {
   box(61, 27, 3, 2, white);
   box(64, 25, 5, 2, white);
   for (const x of [63, 78]) {
-    box(x + gaze, blink ? 43 : 39, 4, blink ? 1 : 6, ink);
-    if (!blink) box(x + gaze + 1, 40, 1, 1, white);
+    box(x + gaze, (blink ? 43 : 39) + eyeOffset, 4, blink ? 1 : 6, ink);
+    if (!blink) box(x + gaze + 1, 40 + eyeOffset, 1, 1, white);
   }
 }
 
@@ -145,7 +145,7 @@ function finishDrink(id, x, y, slide) {
   }
 }
 
-function drawBartender(time, order, progress = 0, mix = null) {
+function drawBartender(time, order, progress = 0, mix = null, look = 0) {
   // A menu order pours both layers in sequence before sliding the glass forward.
   const firstPour = order && mix && progress < .5;
   if (order && mix) {
@@ -176,8 +176,9 @@ function drawBartender(time, order, progress = 0, mix = null) {
   vest();
   sleeve(50, leftX - 2, 91, 9);
   sleeve(94, toolX + 3, toolY - 3, 9);
-  pen.translate(Math.round(rise * 2), Math.round(Math.sin(time / 560) + rise * 2));
-  head(time % 3900 > 3760, Math.round(rise));
+  pen.translate(Math.round(rise * 2 + look), Math.round(Math.sin(time / 560) + rise * 2));
+  const eyeOffset = look < 0 ? Math.round(-2 * look) : Math.round(-look);
+  head(time % 3900 > 3760, Math.round(rise + 3 * look), eyeOffset);
   pen.restore();
 
   hand(leftX, 95, -1);
