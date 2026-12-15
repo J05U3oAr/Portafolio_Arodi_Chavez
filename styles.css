@@ -261,7 +261,7 @@ dialog::backdrop { background: #090519b8; backdrop-filter: blur(4px); }
 .profile strong, .project-num, .contacts span, label { font: 14px/1.5 var(--mono); color: #ccb8e0; }
 .profile p { font-size: 14px; margin: 5px 0; }
 h3, .skill-category-name { font: 34px/1.1 var(--pixel); color: var(--pink); }
-.project-card + .project-card { border-top: 2px dashed var(--edge); margin-top: 24px; padding-top: 24px; }
+.project-card:not([hidden]) ~ .project-card { border-top: 2px dashed var(--edge); margin-top: 24px; padding-top: 24px; }
 .project-num { margin-bottom: 7px; }
 .project-stack, .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .skill-tags { margin: 8px 0 20px; }
@@ -546,4 +546,162 @@ main[hidden] { display: none; }
   .hud h2 { font-size: 22px; }
   #controls { margin-top: 2px; font-size: 10px; }
   #approach { min-height: 38px; }
+}
+
+/* The mixer occupies the two lower shelves of the back bar. */
+.mixing :is(.prop, .menu) { display: none; }
+#shelves {
+  position: absolute;
+  inset: 35% 1.3% 32%;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  --label: clamp(17px, min(2.1cqw, 4.2cqh), 30px);
+}
+#shelves[hidden] { display: none; }
+.rack {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  width: 25.6%;
+  pointer-events: auto;
+  background: #1c081a;
+  border-inline: 4px solid #4d1527;
+  box-shadow: 0 -3px #bc4c3f, 0 -6px #53192b, 0 5px #210c1b;
+}
+.rack button {
+  --lamp: #ff7846;
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+  padding: 0;
+  background: radial-gradient(ellipse at top, #85372688, transparent 80%),
+              linear-gradient(#330e21, #180a1b 80%);
+  border: 0;
+  color: #ffdda7;
+  font-size: var(--label);
+  text-shadow: 0 2px #300b1d;
+  touch-action: manipulation;
+}
+.rack button:nth-child(even) { --lamp: #ff317f; }
+.rack button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 82%;
+  height: 2px;
+  background: #ffe0ad;
+  box-shadow: 0 0 4px 1px var(--lamp), 0 4px 14px var(--lamp);
+}
+.rack canvas {
+  width: auto;
+  height: calc(100% - var(--label) - 9px);
+  max-width: 85%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--liquid) 45%, transparent));
+  transition: translate .15s, filter .15s;
+}
+.rack span {
+  display: block;
+  width: 100%;
+  line-height: 1;
+  background: linear-gradient(#6b2132, #370f23);
+  border-top: 2px solid #b84c43;
+  border-bottom: 3px solid #210719;
+}
+.rack button:is(:hover, :focus-visible, [aria-pressed=true]) canvas {
+  translate: 0 -4px;
+  filter: drop-shadow(0 0 8px var(--liquid)) brightness(1.2);
+}
+.rack button:is(:focus-visible, :hover) { z-index: 1; outline: 2px solid #fff3bd; }
+.rack button.compatible {
+  background: radial-gradient(ellipse at bottom, #136261, #131628);
+  color: #98ffef;
+}
+.rack .compatible span { background: #174346; border-top-color: #76ffe4; }
+.rack .compatible::after, .rack [aria-pressed=true]::after {
+  content: '✦';
+  position: absolute;
+  top: 9%;
+  right: 9%;
+  color: #90ffec;
+  font: 65%/1 system-ui;
+}
+.rack [aria-pressed=true]::after { content: '✓'; color: #ffe292; }
+.rack [aria-pressed=true] span { background: #ffdb84; color: #47182c; text-shadow: none; }
+.rack [aria-pressed=true] { box-shadow: inset 0 0 0 2px #ffdb84; }
+.stack-tag.ingredient { color: #160e24; background: #86f3de; }
+
+#mix-panel:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(14px, 2.5vh, 32px) 3vw;
+  background: linear-gradient(#24112c, var(--ink));
+  border-top: 3px solid #65304c;
+}
+.mix-status { text-align: center; }
+.mix-status h2 { font-size: clamp(32px, 5.3vh, 54px); text-shadow: 0 3px #6b3456; }
+.mix-status h2::before, .mix-status h2::after {
+  content: '✦';
+  color: var(--pink);
+  margin: 0 12px;
+  font: 50%/1 system-ui;
+  vertical-align: 15%;
+}
+.mix-status p { margin: 6px 0 0; font: clamp(12px, 1.1vw, 16px)/1.5 var(--mono); color: #decee9; }
+.mix-actions { display: flex; justify-content: end; gap: 10px; }
+#mix-panel button {
+  justify-self: start;
+  background: #311c3a;
+  border: 2px solid #885473;
+  box-shadow: inset 0 -3px #1d102a;
+  border-radius: 5px;
+  padding: 8px clamp(8px, 1vw, 18px);
+  font-size: clamp(21px, 2vw, 29px);
+  white-space: nowrap;
+}
+#mix-panel #mix-results { background: #83ffeb; color: #1d1430; border-color: #bbfff3; box-shadow: inset 0 -3px #30aaa6; }
+#mix-panel button:disabled { opacity: .45; cursor: default; }
+#mix-panel button:enabled:hover { border-color: var(--pink); filter: brightness(1.18); }
+@container (aspect-ratio < 159/100) and (aspect-ratio >= 6/5) {
+  .mixing .backdrop { width: 100%; }
+  .mixing #bartender { width: 86%; }
+}
+@container (aspect-ratio < 6/5) {
+  #shelves {
+    inset: 3% 2% 62%;
+    --label: clamp(15px, 3.9cqw, 26px);
+  }
+  .rack { width: 50%; border-inline-width: 2px; }
+  .mixing #bartender { width: min(75cqh, 110%); }
+}
+@container (width < 495px) and (aspect-ratio < 6/5) {
+  .rack { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); }
+  #shelves { inset: 2% 2% 56%; --label: clamp(17px, 5cqw, 22px); }
+  .mixing #bartender { width: min(65cqh, 112%); }
+}
+@container (height < 405px) and (aspect-ratio >= 6/5) {
+  #shelves { inset: 12% 1% 24%; --label: clamp(15px, 2.8cqw, 23px); }
+  .rack { width: 31%; }
+  .mixing #bartender { width: min(120cqh, 80%); }
+}
+@media (max-width: 980px) {
+  #mix-panel:not([hidden]) { grid-template-columns: auto 1fr; padding: 10px 2vw 14px; }
+  .mix-status { grid-column: 1 / -1; grid-row: 1; }
+  .mix-status h2 { font-size: 31px; }
+  .mix-status p { margin: 3px auto 0; font-size: clamp(10px, 3vw, 13px); }
+  .mix-actions { gap: 5px; }
+  #mix-panel button { font-size: clamp(18px, 5vw, 23px); padding: 8px 5px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #mix-panel:not([hidden]) { grid-template-columns: auto 1fr auto; gap: 5px; padding: 6px 1vw; }
+  .mix-status { grid-column: 2; }
+  .mix-status h2 { font-size: 24px; }
+  .mix-status p { font-size: 10px; line-height: 1.15; }
+  #mix-panel button { font-size: 19px; padding: 7px 5px; }
 }

@@ -12,6 +12,7 @@
   <script defer src="bartender.js"></script>
   <script defer src="guest.js"></script>
   <script defer src="lounge.js"></script>
+  <script defer src="mixer.js"></script>
   <script defer src="main.js"></script>
   <script defer src="demo.js"></script>
 </head>
@@ -70,6 +71,10 @@
         <i></i><i></i><i></i><i></i><i></i>
       </div>
       <canvas width="144" height="120" id="bartender" aria-hidden="true"></canvas>
+      <div id="shelves" role="group" aria-label="Botellas de tecnologías" hidden>
+        <div class="rack"></div>
+        <div class="rack"></div>
+      </div>
       <button id="open-book" class="prop" aria-haspopup="dialog" aria-controls="book"
               aria-keyshortcuts="M" aria-label="Abrir menú de bebidas" title="Abrir menú (M)">
         <span class="cover">
@@ -90,6 +95,18 @@
       <h2><span id="question" role="status">¿Qué te sirvo hoy?</span></h2>
       <p>Abre el menú para pedir o toca mi retrato para conocerme.</p>
     </div>
+    <div id="mix-panel" hidden>
+      <button id="exit-mix" title="Volver a la barra (Esc)">← Barra</button>
+      <div class="mix-status" role="status">
+        <h2 id="mix-title"></h2>
+        <p id="mix-hint"></p>
+      </div>
+      <div class="mix-actions">
+        <button id="clear-mix">Vaciar</button>
+        <button id="mix-results" aria-haspopup="dialog" hidden></button>
+        <button id="all-projects" aria-haspopup="dialog">Ver todos</button>
+      </div>
+    </div>
   </main>
 
   <dialog id="book" aria-label="Menú de bebidas">
@@ -103,7 +120,7 @@
         <div class="recipe">
           <h2>Proyectos</h2>
           <p>Mezcla dos tecnologías para descubrir en qué proyectos las usé o consulta los cinco proyectos.</p>
-          <a href="#projects" aria-keyshortcuts="2" aria-label="Pedir Laguna azul para ver Proyectos">Pedir trago</a>
+          <a href="#projects" aria-keyshortcuts="2" aria-label="Crear mi trago para ver proyectos">Crear mi trago</a>
         </div>
       </article>
       <article class="spread" hidden>

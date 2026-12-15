@@ -1,0 +1,114 @@
+const mixer = (() => {
+  const shelves = document.querySelector('#shelves');
+  const racks = shelves.querySelectorAll('.rack');
+  const panel = document.querySelector('#mix-panel');
+  const title = document.querySelector('#mix-title');
+  const hint = document.querySelector('#mix-hint');
+  const results = document.querySelector('#mix-results');
+  const clear = document.querySelector('#clear-mix');
+  const projects = [...document.querySelectorAll('#projects .project-card')].map(card => ({
+    card,
+    name: card.querySelector('.project-name').textContent,
+    stack: new Set([...card.querySelectorAll('.stack-tag')].map(tag => tag.textContent.trim()))
+  }));
+  const bottles = new Map();
+  let selection = [];
+  let matches = [];
+  let pouringSince = null;
+
+  function findProjects(names) {
+    return projects.filter(project => names.every(name => project.stack.has(name)));
+  }
+
+  function update() {
+    const [first, second] = selection;
+    matches = findProjects(selection);
+    for (const [name, bottle] of bottles) {
+      const selected = selection.includes(name);
+      const compatible = first && !second && !selected && matches.some(p => p.stack.has(name));
+      bottle.ariaPressed = String(selected);
+      bottle.classList.toggle('compatible', Boolean(compatible));
+      bottle.setAttribute('aria-label', compatible ? name + ', combina con ' + first : name);
+    }
+    clear.disabled = !first;
+    results.hidden = !second || !matches.length;
+    results.textContent = matches.length === 1 ? 'Ver proyecto →' : 'Ver mezcla →';
+    if (!first) {
+      title.textContent = 'Crea tu trago';
+      hint.textContent = 'Elige dos botellas para descubrir un proyecto.';
+    } else if (!second) {
+      title.textContent = first + ' + ?';
+      hint.textContent = 'Elige otra botella. Las que combinan brillan.';
+    } else if (!matches.length) {
+      title.textContent = 'Sin receta';
+      hint.textContent = first + ' + ' + second + ' · Toca una botella para quitarla.';
+    } else {
+      title.textContent = matches.length === 1 ? matches[0].name : matches.length + ' proyectos';
+      hint.textContent = first + ' + ' + second;
+    }
+  }
+
+  function choose(name) {
+    const removing = selection.includes(name);
+    if (removing) selection = selection.filter(item => item !== name);
+    else if (selection.length === 2) selection = [name];
+    else selection.push(name);
+    pouringSince = animated && !removing ? performance.now() : null;
+    update();
+    chime(removing ? [392] : selection.length === 2 && matches.length ? [523, 659, 784] : [523]);
+    restartScene();
+  }
+
+  Object.keys(spirits).forEach((name, i) => {
+    const button = document.createElement('button');
+    const canvas = document.createElement('canvas');
+    canvas.width = 20;
+    canvas.height = 32;
+    canvas.setAttribute('aria-hidden', 'true');
+    drawBottle(canvas.getContext('2d'), name, i);
+    const label = document.createElement('span');
+    label.textContent = name;
+    button.append(canvas, label);
+    button.style.setProperty('--liquid', spirits[name][1]);
+    button.onclick = () => choose(name);
+    racks[Math.floor(i / 6)].append(button);
+    bottles.set(name, button);
+  });
+
+  function display(active) {
+    document.querySelector('main').classList.toggle('mixing', active);
+    shelves.hidden = panel.hidden = !active;
+    selection = [];
+    pouringSince = null;
+    if (active) {
+      update();
+      shelves.querySelector('button').focus({ preventScroll: true });
+    }
+  }
+
+  function draw(time) {
+    const progress = pouringSince === null || !animated ? 1 : Math.min(1, (time - pouringSince) / 850);
+    if (progress === 1) pouringSince = null;
+    drawBartender(animated ? time : 0, null, progress, selection);
+  }
+
+  function showProjects(all) {
+    const filtered = all ? projects : matches;
+    for (const project of projects) {
+      project.card.hidden = !filtered.includes(project);
+      for (const tag of project.card.querySelectorAll('.stack-tag')) {
+        tag.classList.toggle('ingredient', !all && selection.includes(tag.textContent.trim()));
+      }
+    }
+    showSection('projects', all ? null : selection);
+  }
+
+  results.onclick = () => showProjects(false);
+  document.querySelector('#all-projects').onclick = () => showProjects(true);
+  document.querySelector('#exit-mix').onclick = () => backToBar();
+  clear.onclick = () => {
+    display(true);
+    restartScene();
+  };
+  return { display, draw, get active() { return !shelves.hidden; } };
+})();

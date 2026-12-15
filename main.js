@@ -66,22 +66,27 @@ document.onfullscreenchange = () => {
   fullscreen.title = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
 };
 
-function showSection(id) {
+function showSection(id, mix = null) {
   prepared.add(id);
   order = null;
   question.textContent = greeting;
   const link = menu.find(item => item.hash === '#' + id);
-  document.querySelector('#section-title').textContent = link === employee
+  document.querySelector('#section-title').textContent = mix ? mix.join(' + ') : link === employee
     ? 'Empleado del mes' : link.closest('.recipe').querySelector('h2').textContent;
   document.querySelectorAll('section').forEach(section => {
     section.hidden = section.id !== id;
   });
   served.clearRect(0, 0, 20, 20);
   served.canvas.hidden = link === employee;
-  if (!served.canvas.hidden) drawDrink(served, id, 0, 20);
+  if (mix) drawMix(served, mix);
+  else if (!served.canvas.hidden) drawDrink(served, id, 0, 20);
+  const close = document.querySelector('#close');
+  const destination = mixer.active ? 'Volver a la mezcla' : 'Volver a la barra';
+  close.setAttribute('aria-label', destination);
+  close.title = destination + ' (Esc)';
   if (!dialog.open) dialog.showModal();
   document.querySelector('.content').scrollTop = 0;
-  document.querySelector('#close').focus();
+  close.focus();
   chime([784, 988, 1175]);
 }
 
@@ -92,7 +97,9 @@ function tick(time) {
     frame = requestAnimationFrame(tick);
     return;
   }
-  if (order) {
+  if (mixer.active) {
+    mixer.draw(time);
+  } else if (order) {
     const elapsed = time - order.started;
     const progress = Math.max(0, Math.min(1, elapsed / 1420));
     drawBartender(time, order.id, progress);
@@ -143,7 +150,7 @@ function turnPage(direction) {
 }
 
 cover.onclick = () => {
-  if (order) backToBar();
+  if (order || mixer.active) backToBar();
   turnPage(0);
   book.showModal();
   pages[currentPage].querySelector('a').focus({ preventScroll: true });
@@ -179,7 +186,9 @@ book.ontouchend = event => {
 
 function navigate(animate = false) {
   if (book.open) book.close();
+  if (dialog.open) dialog.close();
   lounge.display(location.hash === '#salon');
+  mixer.display(location.hash === '#projects');
   const selected = menu.find(item => item.hash === location.hash);
   order = null;
   question.textContent = greeting;
@@ -187,8 +196,7 @@ function navigate(animate = false) {
     if (selected === item) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
   }
-  if (dialog.open) dialog.close();
-  if (selected) {
+  if (selected && !mixer.active) {
     const id = selected.hash.slice(1);
     if (selected === employee || !animate || !animated || prepared.has(id)) {
       showSection(id);
@@ -213,17 +221,25 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
 });
 
 function backToBar() {
+  const fromMixer = mixer.active;
   history.replaceState(null, '', location.pathname + location.search + '#hero');
   navigate();
+  if (fromMixer) cover.focus({ preventScroll: true });
 }
 
-document.querySelector('#close').onclick = backToBar;
+function closeSection() {
+  if (!mixer.active) return backToBar();
+  dialog.close();
+  restartScene();
+}
+
+document.querySelector('#close').onclick = closeSection;
 dialog.oncancel = event => {
   event.preventDefault();
-  backToBar();
+  closeSection();
 };
 dialog.onclick = event => {
-  if (event.target === dialog) backToBar();
+  if (event.target === dialog) closeSection();
 };
 window.onhashchange = () => navigate();
 window.onkeydown = event => {
@@ -232,7 +248,7 @@ window.onkeydown = event => {
   if (event.repeat) return;
   if (book.open) return;
   if (event.key.toLowerCase() === 'm') cover.click();
-  if (order && event.key === 'Escape') backToBar();
+  if ((order || mixer.active) && event.key === 'Escape') backToBar();
   if (/^[1-5]$/.test(event.key)) menu[Number(event.key) - 1].click();
 };
 setMotion(animated);
