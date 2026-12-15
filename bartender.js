@@ -146,6 +146,12 @@ function finishDrink(id, x, y, slide) {
 }
 
 function drawBartender(time, order, progress = 0, mix = null) {
+  // A menu order pours both layers in sequence before sliding the glass forward.
+  const firstPour = order && mix && progress < .5;
+  if (order && mix) {
+    if (firstPour) mix = { names: mix.names.slice(0, 1) };
+    progress = firstPour ? progress * 2 : progress * 2 - 1;
+  }
   const recipe = mix?.names.length
     ? { color: spirits[mix.names.at(-1)][1], shakes: 1, tool: 'bottle' }
     : recipes[order];
@@ -155,8 +161,8 @@ function drawBartender(time, order, progress = 0, mix = null) {
   const toolX = Math.round(105 - rise * 10 + shake * 6);
   const toolY = Math.round(95 - rise * 39 - shake * 6);
   // Pull the existing glass back from the guest before adding a layer.
-  const pullBack = mix ? Math.max(0, 1 - progress / .34) : 0;
-  const slide = Math.max(pullBack, (progress - .73) / .27);
+  const pullBack = mix && !order ? Math.max(0, 1 - progress / .34) : 0;
+  const slide = firstPour ? 0 : Math.max(pullBack, (progress - .73) / .27);
   const serveX = Math.round(61 + 11 * Math.sin(slide * Math.PI / 2));
   const serveY = Math.round(99 + 10 * slide);
   const leftX = Math.round(39 + 12 * Math.sin(progress * Math.PI));

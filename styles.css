@@ -403,7 +403,7 @@ pre.error { color: var(--pink); }
   border: 5px double #d4945d;
   box-shadow: 0 4px #c28957;
 }
-.mix-icon canvas { display: block; width: 100%; }
+.mix-icon canvas { display: block; width: 86%; margin: 7%; }
 .illustration h3 { font-size: clamp(30px, 4vw, 44px); color: var(--leather); }
 .recipe {
   background: linear-gradient(90deg, #c39465, #fae0b6 9%, #ffedc8 95%, #e9c38e);

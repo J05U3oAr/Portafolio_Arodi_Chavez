@@ -90,6 +90,11 @@ function showSection(id, mix = null) {
   chime([784, 988, 1175]);
 }
 
+function serve({ id, mix }) {
+  if (mix) mixer.showProjects(mix);
+  else showSection(id);
+}
+
 function tick(time) {
   if (dialog.open || book.open) return;
   if (lounge.active) {
@@ -99,10 +104,11 @@ function tick(time) {
   }
   if (order) {
     const elapsed = time - order.started;
-    const progress = Math.max(0, Math.min(1, elapsed / 1420));
-    drawBartender(time, order.id, progress);
-    if (elapsed >= 1650) {
-      showSection(order.id);
+    const duration = order.mix ? 1700 : 1420;
+    const progress = Math.max(0, Math.min(1, elapsed / duration));
+    drawBartender(time, order.id, progress, order.mix);
+    if (elapsed >= duration + 230) {
+      serve(order);
       return;
     }
   } else if (mixer.pouring || time - lastDraw > 70 || !animated) {
@@ -124,7 +130,7 @@ function setMotion(enabled) {
   motion.ariaPressed = String(enabled);
   motion.title = enabled ? 'Pausar animaciones' : 'Activar animaciones';
   document.body.classList.toggle('paused', !enabled);
-  if (!animated && order) showSection(order.id);
+  if (!animated && order) serve(order);
   restartScene();
 }
 
@@ -198,16 +204,14 @@ function navigate(animate = false) {
   }
   if (selected && !mixer.active) {
     const id = selected.hash.slice(1);
-    const special = mixer.specials.get(selected.hash);
-    if (special) {
-      mixer.showProjects(special);
-    } else if (selected === employee || !animate || !animated || prepared.has(id)) {
-      showSection(id);
+    const request = { id, mix: mixer.specials.get(selected.hash) };
+    if (selected === employee || !animate || !animated || prepared.has(id)) {
+      serve(request);
     } else {
       cover.focus({ preventScroll: true });
       question.textContent = 'Preparando tu bebida…';
       chime([392, 523]);
-      order = { id, started: performance.now() };
+      order = { ...request, started: performance.now() };
     }
   }
   restartScene();
