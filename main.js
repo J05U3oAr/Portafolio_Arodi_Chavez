@@ -74,6 +74,7 @@ function playGreeting() {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopGreeting();
 });
+window.addEventListener('pagehide', stopGreeting);
 
 function chime(notes) {
   if (sound.ariaPressed !== 'true') return;
@@ -235,15 +236,14 @@ replies.onkeydown = event => {
 function displayConversation(active) {
   welcome.hidden = replies.hidden = !active;
   document.querySelector('.menu').hidden = active;
-  if (active) {
-    seeMenu.focus({ preventScroll: true });
-    playGreeting();
-  } else stopGreeting();
+  if (active) seeMenu.focus({ preventScroll: true });
+  else stopGreeting();
   // Face the guest until they point to a reply or change the focus.
   lookTarget = gaze = 0;
 }
 
 function endConversation() {
+  stopGreeting();
   if (history.state?.fromLounge) {
     history.back();
     return;
@@ -316,6 +316,8 @@ function visitView(hash) {
   if (order) history.replaceState(state, '', hash);
   else if (location.hash !== hash) history.pushState(state, '', hash);
   navigate(order?.id !== hash.slice(1));
+  // Only a deliberate interaction starts the greeting. History restores the choices silently.
+  if (hash === talk.hash) playGreeting();
 }
 
 document.querySelectorAll('a[href^="#"]').forEach(link => {
