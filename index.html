@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#100d20">
   <title>Arodi Chávez · Desarrollador Fullstack Junior</title>
   <meta name="description" content="Conoce a Arodi Chávez, desarrollador fullstack junior de Guatemala. Explora proyectos, habilidades y una simulación de API desde la barra.">
-  <link rel="stylesheet" href="styles.css?v=carlos">
+  <link rel="stylesheet" href="styles.css?v=retrato">
   <script defer src="drinks.js"></script>
   <script defer src="mix-art.js"></script>
   <script defer src="bartender.js"></script>
   <script defer src="guest.js"></script>
-  <script defer src="lounge.js?v=entrada"></script>
+  <script defer src="lounge.js?v=retrato"></script>
   <script defer src="mixer.js"></script>
-  <script defer src="main.js?v=voz-carlos"></script>
+  <script defer src="main.js?v=retrato"></script>
   <script defer src="demo.js"></script>
 </head>
 <body>
@@ -55,15 +55,25 @@
     <div id="viewport" tabindex="-1" aria-label="Salón del bar" role="region" aria-describedby="controls">
       <div id="world">
         <img src="Media/interior.png" draggable="false" alt="Bar isométrico con el bartender detrás del mostrador, arriba a la izquierda.">
+        <a id="employee" href="#about" aria-haspopup="dialog" tabindex="-1"
+           aria-label="Empleado del mes · Sobre mí" draggable="false">
+          <span class="frame">
+            <img src="Media/arodi.png" alt="Arodi Chávez" draggable="false">
+            <span class="plaque">Empleado<br>del mes</span>
+          </span>
+        </a>
         <canvas id="actors" width="1774" height="887" aria-hidden="true"></canvas>
       </div>
     </div>
     <div class="hud">
       <div>
-        <h2 id="walk-hint" role="status">Acércate al bartender</h2>
+        <h2 id="walk-hint" role="status">Explora el bar</h2>
         <p id="controls"><span>WASD, flechas o clic para moverte</span><span>Toca el suelo para moverte</span></p>
       </div>
-      <button id="approach" aria-keyshortcuts="E" aria-label="Hablar con el bartender">Hablar <span>[E]</span></button>
+      <div class="destinations">
+        <button id="approach" aria-keyshortcuts="E" aria-label="Hablar con el bartender">Hablar <span>[E]</span></button>
+        <button id="inspect" aria-keyshortcuts="1" aria-label="Ver el retrato del empleado del mes" aria-haspopup="dialog">Retrato <span>[1]</span></button>
+      </div>
     </div>
   </div>
   <main hidden>
@@ -103,17 +113,10 @@
           <span class="ornament" aria-hidden="true">✦</span>
         </span>
       </button>
-      <a id="employee" class="prop" href="#about" aria-haspopup="dialog" aria-keyshortcuts="1"
-         aria-label="Empleado del mes · Sobre mí" title="Sobre mí (1)">
-        <span class="frame">
-          <img src="Media/arodi.png" alt="Arodi Chávez">
-          <span class="plaque">Empleado<br>del mes</span>
-        </span>
-      </a>
     </div>
     <div class="menu">
       <h2><span id="question" role="status">¿Qué te sirvo hoy?</span></h2>
-      <p>Toca al bartender para hablar, <a href="#projects" class="link">crea tu propio trago</a> o toca mi retrato para conocerme.</p>
+      <p>Toca al bartender para hablar, <a href="#projects" class="link">crea tu propio trago</a> o busca mi retrato junto al sofá del salón.</p>
     </div>
     <div id="replies" role="group" aria-label="¿Qué te gustaría hacer?" hidden>
       <button id="see-menu" aria-haspopup="dialog" aria-controls="book">

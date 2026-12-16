@@ -133,7 +133,7 @@ function showSection(id, mix = null) {
   if (mix) drawMix(served, mix);
   else if (!served.canvas.hidden) drawDrink(served, id, 0, 20);
   const close = document.querySelector('#close');
-  const destination = mixer.active ? 'Volver a la mezcla' : 'Volver a la barra';
+  const destination = lounge.active ? 'Volver al salón' : mixer.active ? 'Volver a la mezcla' : 'Volver a la barra';
   close.setAttribute('aria-label', destination);
   close.title = destination + ' (Esc)';
   if (!dialog.open) dialog.showModal();
@@ -284,7 +284,8 @@ book.ontouchend = event => {
 function navigate(animate = false) {
   if (book.open) book.close();
   if (dialog.open) dialog.close();
-  lounge.display(!location.hash || location.hash === '#salon');
+  const inspecting = location.hash === employee.hash && history.state?.fromLounge;
+  lounge.display(!location.hash || location.hash === '#salon' || inspecting);
   mixer.display(location.hash === '#projects');
   const selected = menu.find(item => item.hash === location.hash);
   const talking = location.hash === talk.hash;
@@ -312,7 +313,7 @@ function navigate(animate = false) {
 }
 
 function visitView(hash) {
-  const state = lounge.active && hash === talk.hash ? { fromLounge: true } : null;
+  const state = lounge.active && (hash === talk.hash || hash === employee.hash) ? { fromLounge: true } : null;
   if (order) history.replaceState(state, '', hash);
   else if (location.hash !== hash) history.pushState(state, '', hash);
   navigate(order?.id !== hash.slice(1));
@@ -324,6 +325,7 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
   link.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (link === employee && lounge.active) return lounge.inspect();
     visitView(link.hash);
   };
 });
@@ -336,6 +338,7 @@ function backToBar() {
 }
 
 function closeSection() {
+  if (lounge.active) return history.back();
   if (!mixer.active) return backToBar();
   dialog.close();
   restartScene();

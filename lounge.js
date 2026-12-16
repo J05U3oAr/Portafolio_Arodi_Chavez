@@ -5,21 +5,28 @@ const lounge = (() => {
   const viewport = document.querySelector('#viewport');
   const canvas = document.querySelector('#actors');
   const ctx = canvas.getContext('2d');
-  const action = document.querySelector('#approach');
   const toggle = document.querySelector('#explore');
   const hint = document.querySelector('#walk-hint');
   const stairs = { x: 1400, y: 722 };
   const landing = { x: 1330, y: 655 };
   const carpet = { x: 1000, y: 565 };
   const player = { ...carpet, facing: -1, back: true, stride: 0 };
-  const counter = { x: 609, y: 472 };
+  const counter = {
+    x: 609, y: 472, radius: 146, markerX: 551, markerY: 137,
+    hash: '#hablar', hint: 'El bartender te espera', button: document.querySelector('#approach')
+  };
+  const portrait = {
+    x: 1246, y: 419, radius: 116, markerX: 1327, markerY: 93,
+    hash: '#about', hint: 'Empleado del mes', button: document.querySelector('#inspect')
+  };
+  const stops = [counter, portrait];
   const held = new Set();
   const directions = {
     arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1],
     arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0]
   };
   let destination;
-  let nearby = false;
+  let nearby;
   let visited = false;
   let previousTime = performance.now();
   let lastPaint = -100;
@@ -58,8 +65,9 @@ const lounge = (() => {
     zoom = Math.max(fit, Math.min(.56, height / 665, width / 715));
     const spanX = width / zoom;
     const spanY = height / zoom;
-    // In portrait mode, look a little ahead towards the bartender.
-    const focusX = Math.max(player.x - spanX * .29, Math.min(player.x + spanX * .29, 630));
+    // Pan from the counter to the sofa as the guest crosses the rug on narrow screens.
+    const lookAt = 630 + Math.max(0, player.x - carpet.x) * 2.8;
+    const focusX = Math.max(player.x - spanX * .29, Math.min(player.x + spanX * .29, lookAt));
     const left = spanX >= canvas.width ? (spanX - canvas.width) / 2
       : Math.max(spanX - canvas.width, Math.min(0, spanX / 2 - focusX));
     const top = spanY >= canvas.height ? (spanY - canvas.height) / 2
@@ -123,12 +131,14 @@ const lounge = (() => {
   }
 
   function proximity() {
-    const inRange = Math.hypot(player.x - counter.x, (player.y - counter.y) * 1.45) < 146;
+    const inRange = stops.find(point =>
+      Math.hypot(player.x - point.x, (player.y - point.y) * 1.45) < point.radius
+    );
     if (inRange === nearby) return;
     nearby = inRange;
-    action.classList.toggle('ready', nearby);
-    hint.textContent = nearby ? 'El bartender te espera' : 'Acércate al bartender';
-    if (nearby && destination !== counter) chime([659, 880]);
+    for (const point of stops) point.button.classList.toggle('ready', nearby === point);
+    hint.textContent = nearby?.hint ?? 'Explora el bar';
+    if (nearby && destination !== nearby) chime([659, 880]);
   }
 
   function paint(time, moving) {
@@ -158,8 +168,8 @@ const lounge = (() => {
     }
     drawGuest(ctx, player, animated && moving);
     const lift = animated ? Math.round(Math.sin(time / 310) * 4) : 0;
-    const markerX = nearby ? 551 : player.x;
-    const markerY = (nearby ? 137 : player.y - 221) + lift;
+    const markerX = nearby?.markerX ?? player.x;
+    const markerY = (nearby?.markerY ?? player.y - 221) + lift;
     for (let i = 0; i < 6; i++) {
       ctx.fillStyle = '#200e32';
       ctx.fillRect(markerX - 24 + 4 * i, markerY + i * 4, 48 - i * 8, 4);
@@ -173,12 +183,12 @@ const lounge = (() => {
   function update(time) {
     const seconds = Math.min(.05, Math.max(0, (time - previousTime) / 1000));
     previousTime = time;
-    const approaching = destination === counter;
+    const approaching = destination;
     const moving = move(seconds);
     proximity();
-    // Walking near the counter by yourself never starts a conversation.
-    if (approaching && !destination && nearby) {
-      visitView('#hablar');
+    // Only a deliberate visit opens a conversation or profile on arrival.
+    if (approaching && !destination && approaching === nearby) {
+      visitView(approaching.hash);
       return;
     }
     if (moving || (animated && time - lastPaint > 65)) {
@@ -215,12 +225,12 @@ const lounge = (() => {
     if (!entering) toggle.focus({ preventScroll: true });
   }
 
-  function approach() {
+  function approach(point) {
     cancelRoute();
-    if (nearby) {
-      visitView('#hablar');
+    if (nearby === point) {
+      visitView(point.hash);
     } else {
-      destination = counter;
+      destination = point;
       viewport.focus({ preventScroll: true });
     }
   }
@@ -234,25 +244,27 @@ const lounge = (() => {
     } else if (!event.repeat && key === 'escape') {
       switchView();
     } else if (!event.repeat && key === 'e') {
-      approach();
+      approach(counter);
+    } else if (!event.repeat && key === '1') {
+      approach(portrait);
     }
   }
 
-  canvas.onclick = event => {
+  interior.onclick = event => {
     const bounds = canvas.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / zoom;
     const y = (event.clientY - bounds.top) / zoom;
     if (x > 438 && x < 675 && y > 120 && y < 355) {
-      approach();
+      approach(counter);
     } else {
       cancelRoute();
       destination = floorPoint(x, y);
     }
   };
   toggle.onclick = switchView;
-  action.onclick = approach;
+  for (const point of stops) point.button.onclick = () => approach(point);
   window.addEventListener('keyup', event => held.delete(event.key.toLowerCase()));
   window.addEventListener('blur', resetInput);
   new ResizeObserver(positionCamera).observe(viewport);
-  return { display, keydown, update, get active() { return !room.hidden; } };
+  return { display, keydown, update, inspect: () => approach(portrait), get active() { return !room.hidden; } };
 })();
