@@ -5,8 +5,7 @@ const pages = [...book.querySelectorAll('.spread')];
 let currentPage = 0;
 const employee = document.querySelector('#employee');
 const menu = [employee, ...book.querySelectorAll('a')];
-const question = document.querySelector('#question');
-const greeting = question.textContent;
+const orderStatus = document.querySelector('#order-status');
 const talk = document.querySelector('#talk');
 const welcome = document.querySelector('#welcome');
 const replies = document.querySelector('#replies');
@@ -121,7 +120,7 @@ document.onfullscreenchange = () => {
 function showSection(id, mix = null) {
   prepared.add(id);
   order = null;
-  question.textContent = greeting;
+  orderStatus.textContent = '';
   const link = menu.find(item => item.hash === '#' + id);
   document.querySelector('#section-title').textContent = mix ? mix.names.join(' + ') : link === employee
     ? 'Empleado del mes' : link.closest('.recipe').querySelector('h2').textContent;
@@ -234,8 +233,7 @@ replies.onkeydown = event => {
 };
 
 function displayConversation(active) {
-  welcome.hidden = replies.hidden = !active;
-  document.querySelector('.menu').hidden = active;
+  welcome.hidden = !active;
   if (active) seeMenu.focus({ preventScroll: true });
   else stopGreeting();
   // Face the guest until they point to a reply or change the focus.
@@ -292,7 +290,7 @@ function navigate(animate = false) {
   talk.hidden = talking || !!selected || lounge.active;
   displayConversation(talking);
   order = null;
-  question.textContent = greeting;
+  orderStatus.textContent = '';
   for (const item of menu) {
     if (selected === item) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
@@ -304,7 +302,7 @@ function navigate(animate = false) {
       serve(request);
     } else {
       cover.focus({ preventScroll: true });
-      question.textContent = 'Preparando tu bebida…';
+      orderStatus.textContent = 'Preparando tu bebida…';
       chime([392, 523]);
       order = { ...request, started: performance.now() };
     }
