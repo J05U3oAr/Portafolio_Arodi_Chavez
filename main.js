@@ -15,6 +15,9 @@ const makeCocktail = document.querySelector('#make-cocktail');
 const motion = document.querySelector('#motion');
 const sound = document.querySelector('#sound');
 const voice = document.querySelector('#bartender-voice');
+const lines = [...document.querySelectorAll('#line [data-start]')];
+let currentLine = lines.at(-1);
+let captionFrame;
 const fullscreen = document.querySelector('#fullscreen');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const served = document.querySelector('#served').getContext('2d');
@@ -34,15 +37,38 @@ let audio;
 let lookTarget = 0;
 let gaze = 0;
 
+function showLine(line) {
+  if (currentLine === line) return;
+  currentLine.classList.remove('current');
+  currentLine = line;
+  currentLine.classList.add('current');
+}
+
 function stopGreeting() {
+  cancelAnimationFrame(captionFrame);
   voice.pause();
   voice.currentTime = 0;
+  showLine(lines.at(-1));
 }
 
 function playGreeting() {
-  if (sound.ariaPressed !== 'true') return;
-  // The same line is always visible if playback is blocked or interrupted.
-  voice.play().catch(() => {});
+  stopGreeting();
+  const start = performance.now();
+  let silent = sound.ariaPressed !== 'true';
+  if (!silent) voice.play().catch(() => { silent = true; });
+
+  function syncLine() {
+    // Follow playback through buffering and use the same cues for silent visits.
+    const seconds = silent ? (performance.now() - start) / 1000 : voice.currentTime;
+    const line = lines.findLast(item => seconds >= Number(item.dataset.start));
+    if (line === lines.at(-1) || (!silent && voice.ended)) {
+      showLine(lines.at(-1));
+      return;
+    }
+    showLine(line);
+    captionFrame = requestAnimationFrame(syncLine);
+  }
+  syncLine();
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -207,13 +233,12 @@ replies.onkeydown = event => {
 };
 
 function displayConversation(active) {
-  stopGreeting();
   welcome.hidden = replies.hidden = !active;
   document.querySelector('.menu').hidden = active;
   if (active) {
     seeMenu.focus({ preventScroll: true });
     playGreeting();
-  }
+  } else stopGreeting();
   // Face the guest until they point to a reply or change the focus.
   lookTarget = gaze = 0;
 }

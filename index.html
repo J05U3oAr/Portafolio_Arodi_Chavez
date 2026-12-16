@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#100d20">
   <title>Arodi Chávez · Desarrollador Fullstack Junior</title>
   <meta name="description" content="Conoce a Arodi Chávez, desarrollador fullstack junior de Guatemala. Explora proyectos, habilidades y una simulación de API desde la barra.">
-  <link rel="stylesheet" href="styles.css?v=entrada">
+  <link rel="stylesheet" href="styles.css?v=carlos">
   <script defer src="drinks.js"></script>
   <script defer src="mix-art.js"></script>
   <script defer src="bartender.js"></script>
   <script defer src="guest.js"></script>
   <script defer src="lounge.js?v=entrada"></script>
   <script defer src="mixer.js"></script>
-  <script defer src="main.js?v=entrada"></script>
+  <script defer src="main.js?v=carlos"></script>
   <script defer src="demo.js"></script>
 </head>
 <body>
@@ -81,7 +81,14 @@
         </svg>
       </a>
       <div id="welcome" hidden>
-        <p id="line"><span>¡Hola!</span> ¿Qué te gustaría hacer?</p>
+        <p id="line" aria-live="polite" aria-atomic="true">
+          <span data-start="0"><b>¡Hey!</b> Bienvenido al bar de Arodi.</span>
+          <span data-start="2.56">Ponte cómodo, estás en tu casa.</span>
+          <span data-start="4.89">Cuéntame…</span>
+          <span data-start="5.97">¿Te gustaría echarle un vistazo al menú</span>
+          <span data-start="7.97">o prefieres aventurarte y preparar tu propio cóctel?</span>
+          <span data-start="11.08" class="current">¿Qué te gustaría hacer?</span>
+        </p>
         <button id="end-talk" aria-label="Terminar conversación" title="Terminar conversación (Esc)">×</button>
       </div>
       <div id="shelves" role="group" aria-label="Botellas de tecnologías" hidden>
@@ -108,7 +115,7 @@
       <h2><span id="question" role="status">¿Qué te sirvo hoy?</span></h2>
       <p>Toca al bartender para hablar, <a href="#projects" class="link">crea tu propio trago</a> o toca mi retrato para conocerme.</p>
     </div>
-    <div id="replies" role="group" aria-labelledby="line" hidden>
+    <div id="replies" role="group" aria-label="¿Qué te gustaría hacer?" hidden>
       <button id="see-menu" aria-haspopup="dialog" aria-controls="book">
         <svg viewBox="0 0 20 20" aria-hidden="true" shape-rendering="crispEdges">
           <path fill="#f2a855" d="M2 2H16V3H18V19H2Z"/>

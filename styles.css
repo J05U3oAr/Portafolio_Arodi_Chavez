@@ -265,7 +265,7 @@ main { flex: 1; display: flex; flex-direction: column; }
   border: 4px solid #35132e;
   box-shadow: inset 0 -5px #e5ab75, 0 5px #230c28a8;
   border-radius: 12px;
-  padding: clamp(12px, 2cqh, 24px) 1.6cqw clamp(16px, 3cqh, 28px);
+  padding: clamp(12px, 2cqh, 24px) 40px clamp(16px, 3cqh, 28px) 1.6cqw;
 }
 #welcome::before, #welcome::after {
   content: '';
@@ -278,8 +278,17 @@ main { flex: 1; display: flex; flex-direction: column; }
   clip-path: polygon(0 34%, 33% 34%, 33% 17%, 66% 17%, 66% 0, 100% 0, 100% 100%, 66% 100%, 66% 83%, 33% 83%, 33% 66%, 0 66%);
 }
 #welcome::after { background: var(--bubble); transform: translateX(8px); }
-#line { margin: 0; font: clamp(22px, min(3cqw, 6cqh), 42px)/1 var(--pixel); text-wrap: balance; }
-#line span { display: block; margin-bottom: 5px; color: #98234d; }
+/* Stack the lines so the bubble and its close button stay still during speech. */
+#line {
+  display: grid;
+  align-items: center;
+  margin: 0;
+  font: clamp(20px, min(2.7cqw, 5.6cqh), 38px)/1 var(--pixel);
+  text-wrap: balance;
+}
+#line span { grid-area: 1 / 1; visibility: hidden; }
+#line .current { visibility: visible; }
+#line b { color: #98234d; font-weight: normal; }
 #end-talk {
   position: absolute;
   right: 2px;
@@ -300,16 +309,16 @@ main { flex: 1; display: flex; flex-direction: column; }
     left: 50%;
     transform: translateX(-50%);
     width: min(88cqw, 480px);
-    padding: 2cqh 36px 2.5cqh;
+    padding: 2cqh 40px 2.5cqh;
     text-align: center;
   }
   #welcome::before, #welcome::after { top: 100%; left: calc(50% - 12px); transform: rotate(-90deg); }
   #welcome::after { transform: translateY(-8px) rotate(-90deg); }
-  #line { font-size: clamp(21px, min(7cqw, 6cqh), 40px); }
+  #line { font-size: clamp(20px, min(6.6cqw, 5.6cqh), 38px); }
 }
 @container (height < 360px) and (aspect-ratio >= 6/5) {
-  #welcome { top: 5%; width: min(360px, 50cqw - 18cqh - 42px); padding: 8px 10px 12px; }
-  #line { font-size: clamp(18px, 3.4cqw, 24px); }
+  #welcome { top: 5%; width: min(360px, 50cqw - 18cqh - 42px); padding: 8px 34px 12px 10px; }
+  #line { font-size: clamp(17px, 3.2cqw, 24px); }
   #end-talk { height: 32px; width: 32px; font-size: 25px; }
 }
 #replies:not([hidden]) {
