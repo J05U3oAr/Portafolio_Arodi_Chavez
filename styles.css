@@ -397,13 +397,18 @@ dialog .gallery-cover:is(:hover, :focus-visible) {
 }
 .gallery-stage:focus-visible { outline-offset: -4px; outline-color: var(--pink); }
 .gallery-stage img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.gallery-stage.zoomed { touch-action: auto; }
+.gallery-stage.zoomed {
+  touch-action: auto;
+  height: min(72vw, 80dvh);
+  min-height: 0;
+}
 .gallery-stage.zoomed img { width: max(150%, 1050px); height: auto; }
 .gallery-controls { text-align: center; }
 .gallery-label { display: block; font: 26px/1.1 var(--pixel); color: #86f3de; }
 .gallery-position { display: block; margin-top: 4px; color: #dccde9; font: 13px/1.3 var(--mono); }
 @media (max-width: 680px) {
   .project-overview { grid-template-columns: 1fr; gap: 16px; }
+  .gallery-stage.zoomed { height: min(700px, 96dvh - 150px); }
   .gallery-bar, .gallery-controls { padding: 7px; gap: 6px; }
   .gallery-label { font-size: 22px; }
   .gallery-position { font-size: 12px; }

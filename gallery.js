@@ -19,7 +19,9 @@
     stage.classList.toggle('zoomed', enabled);
     zoom.setAttribute('aria-pressed', String(enabled));
     zoom.textContent = enabled ? 'Ajustar' : 'Ampliar';
-    stage.scrollTo(0, 0);
+    // Start just before the main content, leaving the sidebar reachable by scrolling.
+    const offset = enabled && stage.clientWidth < 680 ? image.clientWidth * 0.18 : 0;
+    stage.scrollTo(offset, 0);
   }
 
   function display(i) {
