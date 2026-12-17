@@ -77,6 +77,8 @@ window.addEventListener('pagehide', stopGreeting);
 
 function chime(notes) {
   if (sound.ariaPressed !== 'true') return;
+  audio ??= new AudioContext();
+  audio.resume();
   notes.forEach((frequency, i) => {
     const tone = audio.createOscillator();
     const volume = audio.createGain();
