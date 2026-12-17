@@ -19,6 +19,12 @@
       ['formulario', 'Programar un recordatorio', 'Formulario para indicar el nombre de una cita, la fecha y la hora.'],
       ['inicio', 'Inicio de HusL', 'Menú de la app con accesos a guías, mapa, recordatorios y emergencias.'],
       ['guias', 'Biblioteca de guías', 'Lista de guías de primeros auxilios que incluye fracturas, quemaduras y desmayos.']
+    ],
+    hidrogeno: [
+      ['laboratorio', 'Laboratorio del cilindro', 'El cilindro con la salida abierta muestra la presión, la temperatura, el hidrógeno restante y el caudal.'],
+      ['mediciones', 'Cambios de presión', 'La gráfica registra los cambios de presión al variar la temperatura y el volumen del cilindro.'],
+      ['potencia', 'Potencia durante el recorrido', 'La gráfica compara la demanda del vehículo con la potencia de la celda de combustible y del banco de supercapacitores.'],
+      ['metricas', 'Resultados del recorrido urbano', 'Tabla de consumo de hidrógeno y energía entregada por la celda en los 300 segundos del recorrido de ejemplo.']
     ]
   };
   const contextLabels = { agichat: 'Demo simulada', mediproyecto: 'En emulador' };
