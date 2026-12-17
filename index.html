@@ -15,7 +15,7 @@
   <script defer src="mixer.js"></script>
   <script defer src="main.js?v=opciones"></script>
   <script defer src="demo.js"></script>
-  <script defer src="gallery.js"></script>
+  <script defer src="gallery.js?v=sofia"></script>
 </head>
 <body>
   <header id="hero">
@@ -410,9 +410,22 @@
           <div class="project-info">
             <div class="project-num">07 / React + Zustand</div>
             <h3 class="project-name">AGIChat · Sofía</h3>
-            <p class="project-desc">
-              Sofía es una asistente de cine y libros. Puedes pedirle una película, consultar su ficha y averiguar si está basada en un libro. En el equipo me encargué de la interfaz del chat y de su integración en otras páginas web.
-            </p>
+            <div class="project-overview">
+              <a class="gallery-cover" data-gallery="agichat" href="Media/agichat/adaptacion.webp" aria-haspopup="dialog"
+                 aria-label="Ver 4 capturas de AGIChat · Sofía">
+                <img src="Media/agichat/portada.webp" width="640" height="518" loading="lazy" decoding="async"
+                     alt="Sofía muestra el libro en el que se basa Blade Runner">
+                <span>Ver 4 capturas
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7"/>
+                  </svg>
+                </span>
+              </a>
+              <div>
+                <p>Sofía recomienda películas, las compara con los libros en que se basan y reúne sus fuentes en el chat.</p>
+                <p><strong>Mi aporte</strong>Integré las tarjetas de películas y libros y sus referencias en un widget reutilizable. Adapté el chat para pantallas pequeñas y añadí pruebas de integración con otras páginas.</p>
+              </div>
+            </div>
             <div class="project-stack">
               <span class="stack-tag tool">React</span>
               <span class="stack-tag tool">Zustand</span>
@@ -422,11 +435,6 @@
               <span class="stack-tag tool">FastAPI</span>
               <span class="stack-tag db">Redis</span>
               <span class="stack-tag tool">Docker</span>
-            </div>
-            <div class="project-highlights">
-              <div class="project-highlight">Chat reutilizable en React con historial de conversación en Zustand</div>
-              <div class="project-highlight">Tarjetas con pósteres y fuentes de TMDB y Google Books</div>
-              <div class="project-highlight">Navegación desde el chat a las referencias de cada resultado</div>
             </div>
           </div>
           <div class="project-links">

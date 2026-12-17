@@ -7,6 +7,12 @@
       ['historial', 'Historial del inquilino', 'Reservas de la cuenta filtradas por fecha, con su horario y estado.'],
       ['finanzas', 'Resumen financiero', 'Cobros, saldos pendientes y gráfica de ingresos diarios en quetzales.'],
       ['acceso', 'Inicio de sesión', 'Acceso para administradores, guardias, residentes e inquilinos.']
+    ],
+    agichat: [
+      ['adaptacion', 'Película y libro', 'La ficha del libro de Philip K. Dick muestra su relación con la película Blade Runner.'],
+      ['recomendacion', 'Recomendación de cine', 'Sofía muestra una ficha de Blade Runner con su año y enlaces a TMDB e IMDb.'],
+      ['fuentes', 'Fuentes consultables', 'La comparación reúne referencias a TMDB, IMDb y Google Books.'],
+      ['error', 'Servicio no disponible', 'El chat señala el envío fallido y muestra un mensaje ante una caída simulada del servicio.']
     ]
   };
   const viewer = document.querySelector('#gallery');
@@ -20,7 +26,7 @@
     zoom.setAttribute('aria-pressed', String(enabled));
     zoom.textContent = enabled ? 'Ajustar' : 'Ampliar';
     // Start just before the main content, leaving the sidebar reachable by scrolling.
-    const offset = enabled && stage.clientWidth < 680 ? image.clientWidth * 0.18 : 0;
+    const offset = enabled && album === 'nexus' && stage.clientWidth < 680 ? image.clientWidth * 0.18 : 0;
     stage.scrollTo(offset, 0);
   }
 
@@ -33,7 +39,8 @@
     image.src = 'Media/' + album + '/' + file + '.webp';
     viewer.querySelector('.gallery-label').textContent = label;
     viewer.querySelector('.gallery-position').textContent =
-      (index + 1) + ' de ' + slides.length + ' · Datos de ejemplo';
+      (index + 1) + ' de ' + slides.length +
+      (album === 'agichat' ? ' · Demo simulada' : ' · Datos de ejemplo');
   }
 
   for (const cover of document.querySelectorAll('[data-gallery]')) {
