@@ -79,6 +79,7 @@ function playSpeech() {
   const lines = [...speech.children];
   const start = performance.now();
   let silent = sound.ariaPressed !== 'true';
+  voice.muted = silent;
   if (!silent) voice.play().catch(() => { silent = true; });
 
   function syncLine() {
@@ -131,7 +132,10 @@ sound.onclick = () => {
   soundChosen = true;
   const active = sound.ariaPressed !== 'true';
   setSound(active);
-  if (!welcome.hidden) playSpeech();
+  const voice = voices.get(speech);
+  // Muting mid-sentence keeps captions on the recording's clock.
+  if (!voice.paused) voice.muted = !active;
+  else if (active && !welcome.hidden) playSpeech();
   else if (active) chime([523, 659, 784]);
 };
 
