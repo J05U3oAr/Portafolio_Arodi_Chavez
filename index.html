@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#100d20">
   <title>Arodi Chávez · Desarrollador Fullstack Junior</title>
   <meta name="description" content="Conoce a Arodi Chávez, desarrollador fullstack junior de Guatemala. Explora proyectos, habilidades y una simulación de API desde la barra.">
-  <link rel="stylesheet" href="styles.css?v=opciones">
+  <link rel="stylesheet" href="styles.css?v=galeria-nexus">
   <script defer src="drinks.js"></script>
   <script defer src="mix-art.js"></script>
   <script defer src="bartender.js"></script>
@@ -15,6 +15,7 @@
   <script defer src="mixer.js"></script>
   <script defer src="main.js?v=opciones"></script>
   <script defer src="demo.js"></script>
+  <script defer src="gallery.js"></script>
 </head>
 <body>
   <header id="hero">
@@ -299,9 +300,22 @@
           <div class="project-info">
             <div class="project-num">03 / Docker + MySQL</div>
             <h3 class="project-name">Nexus Residencial</h3>
-            <p class="project-desc">
-              Sistema de gestión para residenciales con roles diferenciados para residente, inquilino, guardia y administrador. Incluye control de visitantes, servicios e historial de pagos.
-            </p>
+            <div class="project-overview">
+              <a class="gallery-cover" data-gallery="nexus" href="Media/nexus/mapa.webp" aria-haspopup="dialog"
+                 aria-label="Ver 6 capturas de Nexus Residencial">
+                <img src="Media/nexus/portada.webp" width="768" height="512" loading="lazy" decoding="async"
+                     alt="Mapa 3D de las viviendas de Nexus Residencial">
+                <span>Ver 6 capturas
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7"/>
+                  </svg>
+                </span>
+              </a>
+              <div>
+                <p>Plataforma para gestionar viviendas, visitas, pagos y reservas de áreas comunes.</p>
+                <p><strong>Mi aporte</strong>Desarrollé la vista y la API del historial de reservas de los inquilinos. Sincronicé los calendarios de residentes y administradores y añadí pruebas de integración.</p>
+              </div>
+            </div>
             <div class="project-stack">
               <span class="stack-tag tool">Docker</span>
               <span class="stack-tag db">MySQL</span>
@@ -311,14 +325,9 @@
               <span class="stack-tag tool">Vite</span>
               <span class="stack-tag lang">JavaScript</span>
             </div>
-            <div class="project-highlights">
-              <div class="project-highlight">Gestión de accesos para visitantes de la residencia</div>
-              <div class="project-highlight">Roles para residentes, inquilinos, guardias y admin</div>
-              <div class="project-highlight">Módulo de servicios con historial de pagos</div>
-            </div>
           </div>
           <div class="project-links">
-            <a href="https://github.com/Diana-Sosa18/Proyecto-1---software" target="_blank" rel="noopener" class="project-link primary">GitHub →</a>
+            <a href="https://github.com/EmilioChenf/Proyecto-1---software" target="_blank" rel="noopener" class="project-link primary">Ver código en GitHub →</a>
           </div>
         </article>
 
@@ -495,6 +504,24 @@
           <a href="https://www.linkedin.com/in/arodi-chávez-449b133ba" target="_blank" rel="noopener">LinkedIn ↗</a>
         </div>
       </section>
+    </div>
+  </dialog>
+  <dialog id="gallery" aria-labelledby="gallery-title">
+    <div class="gallery-bar">
+      <h2 id="gallery-title"></h2>
+      <button type="button" class="gallery-zoom" aria-pressed="false">Ampliar</button>
+      <button type="button" class="gallery-close" aria-label="Cerrar galería" autofocus>×</button>
+    </div>
+    <div class="gallery-stage" tabindex="0" role="group" aria-label="Captura de pantalla">
+      <img alt="" draggable="false">
+    </div>
+    <div class="gallery-controls">
+      <button type="button" class="gallery-prev" aria-label="Captura anterior">←</button>
+      <div aria-live="polite" aria-atomic="true">
+        <strong class="gallery-label"></strong>
+        <span class="gallery-position"></span>
+      </div>
+      <button type="button" class="gallery-next" aria-label="Captura siguiente">→</button>
     </div>
   </dialog>
 </body>
