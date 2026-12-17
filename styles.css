@@ -920,14 +920,35 @@ main[hidden] { display: none; }
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  width: min(88vw, 640px);
+  width: fit-content;
+  border: 0;
+  background: transparent;
+  color: #ffe699;
+  padding: 18px;
   max-height: 92vh;
   overflow: auto;
   text-align: center;
 }
 #poster::backdrop { background: #10091cce; }
-#poster img { width: 100%; max-height: 65vh; object-fit: contain; }
-#poster h2, #poster p { margin: 0; }
+#poster .frame {
+  width: min(65vw, 280px, 42vh);
+  padding: 12px;
+  border-width: 7px;
+  font: clamp(20px, 4vh, 34px)/.95 var(--pixel);
+  color: #ffe699;
+  transform: skewY(5deg);
+  box-shadow: 0 0 0 4px #381226, -6px 8px #4b1623, 0 12px 18px #240c26ba, inset 0 0 0 3px #803620;
+}
+#poster .frame img { height: auto; aspect-ratio: 42 / 50; }
+#poster .plaque { margin: 12px -5px -3px; padding-block: 6px; }
+#close-poster {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border: 2px solid #eaa34a;
+  border-radius: 4px;
+  background: #472632;
+  color: #ffe19b;
+}
 @media (pointer: coarse), (max-width: 620px) {
   #controls span:first-child { display: none; }
   #controls span:last-child { display: inline; }
