@@ -15,7 +15,7 @@
   <script defer src="mixer.js"></script>
   <script defer src="main.js?v=opciones"></script>
   <script defer src="demo.js"></script>
-  <script defer src="gallery.js?v=breakout"></script>
+  <script defer src="gallery.js?v=calculadora"></script>
 </head>
 <body>
   <header id="hero">
@@ -350,19 +350,28 @@
           <div class="project-info">
             <div class="project-num">04 / Vite + Storybook</div>
             <h3 class="project-name">Calculadora Web</h3>
-            <p class="project-desc">
-              Calculadora web con una interfaz de React. Separé la lógica de las operaciones en TypeScript de los componentes del teclado y la pantalla.
-            </p>
+            <div class="project-overview">
+              <a class="gallery-cover" data-gallery="calculadora" href="Media/calculadora/division.webp" aria-haspopup="dialog"
+                 aria-label="Ver 4 capturas de Calculadora Web">
+                <img src="Media/calculadora/portada.webp" width="810" height="580" loading="lazy" decoding="async"
+                     alt="Calculadora CALC-9000 con teclado oscuro y el resultado de 22 entre 7 en verde">
+                <span>Ver 4 capturas
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7"/>
+                  </svg>
+                </span>
+              </a>
+              <div>
+                <p>CALC-9000 permite encadenar operaciones con decimales y avisa al dividir entre cero.</p>
+                <p><strong>Mi aporte</strong>Separé la lógica de cálculo en TypeScript del teclado y la pantalla en React. En Storybook se puede explorar cada componente por separado.</p>
+              </div>
+            </div>
             <div class="project-stack">
               <span class="stack-tag lang">TypeScript</span>
               <span class="stack-tag tool">React</span>
               <span class="stack-tag tool">Vite</span>
               <span class="stack-tag tool">Storybook</span>
-            </div>
-            <div class="project-highlights">
-              <div class="project-highlight">Interfaz web para operaciones de calculadora</div>
-              <div class="project-highlight">Vista de los componentes por separado en Storybook</div>
-              <div class="project-highlight">Despliegue en servidor asignado por el profesor</div>
+              <span class="stack-tag tool">Vitest</span>
             </div>
           </div>
           <div class="project-links">
