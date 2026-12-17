@@ -34,6 +34,29 @@ const voices = new Map([
   [greeting, document.querySelector('#bartender-voice')],
   [referral, document.querySelector('#arodi-voice')]
 ]);
+const strangerVoice = document.querySelector('#stranger-voice');
+const repeatStranger = document.querySelector('#repeat-stranger');
+function stopStranger() {
+  strangerVoice.pause();
+  strangerVoice.currentTime = 0;
+}
+function welcomeStranger() {
+  stopStranger();
+  strangerVoice.muted = sound.ariaPressed !== 'true';
+  if (!strangerVoice.muted) strangerVoice.play().catch(() => {});
+}
+repeatStranger.onclick = () => {
+  if (sound.ariaPressed !== 'true') {
+    soundChosen = true;
+    setSound(true);
+  }
+  welcomeStranger();
+};
+dialog.addEventListener('close', stopStranger);
+window.addEventListener('pagehide', stopStranger);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopStranger();
+});
 let speech = greeting;
 let captionFrame;
 let soundChosen = false;
@@ -132,6 +155,7 @@ sound.onclick = () => {
   soundChosen = true;
   const active = sound.ariaPressed !== 'true';
   setSound(active);
+  strangerVoice.muted = !active;
   const voice = voices.get(speech);
   // Muting mid-sentence keeps captions on the recording's clock.
   if (!voice.paused) voice.muted = !active;
@@ -175,6 +199,10 @@ function showSection(id, mix = null) {
   close.setAttribute('aria-label', destination);
   close.title = destination + ' (Esc)';
   if (!dialog.open) dialog.showModal();
+  if (atTable) {
+    if (!soundChosen && sound.ariaPressed !== 'true') setSound(true);
+    welcomeStranger();
+  } else stopStranger();
   document.querySelector('.content').scrollTop = 0;
   close.focus();
   chime([784, 988, 1175]);

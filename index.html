@@ -13,7 +13,7 @@
   <script defer src="guest.js"></script>
   <script defer src="lounge.js?v=mesa1"></script>
   <script defer src="mixer.js"></script>
-  <script defer src="main.js?v=mesa1"></script>
+  <script defer src="main.js?v=voz-desconocido"></script>
   <script defer src="demo.js"></script>
   <script defer src="gallery.js?v=calculadora"></script>
 </head>
@@ -53,6 +53,7 @@
   </header>
   <audio id="bartender-voice" src="Media/bienvenida-carlos.mp3" preload="auto"></audio>
   <audio id="arodi-voice" src="Media/pregunta-arodi.mp3" preload="metadata"></audio>
+  <audio id="stranger-voice" src="Media/bienvenida-desconocido.mp3" preload="metadata"></audio>
   <div id="room">
     <div id="viewport" tabindex="-1" aria-label="Salón del bar" role="region" aria-describedby="controls">
       <div id="world">
@@ -252,6 +253,7 @@
           <div class="exchange">
             <h3>El desconocido</h3>
             <p>El bartender me dijo que vendrías. ¿Qué quieres saber de Arodi?</p>
+            <button id="repeat-stranger" type="button">↻ Escuchar bienvenida</button>
             <div class="questions">
               <button aria-controls="about" aria-expanded="false">¿Quién es Arodi?</button>
               <button aria-controls="contact" aria-expanded="false">¿Cómo lo contacto?</button>
