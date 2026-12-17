@@ -21,7 +21,6 @@ const lounge = (() => {
     hash: '#mesa', hint: 'El desconocido', button: document.querySelector('#visit-table')
   };
   const stops = [counter, table];
-  const introductionKey = 'arodi-bartender-introduction';
   let introduced = false;
   let asking = false;
   function introduce() {
@@ -30,11 +29,7 @@ const lounge = (() => {
     table.button.querySelector('.table-action').textContent = 'Mesa';
     table.button.setAttribute('aria-label', 'Hablar con el desconocido de la mesa izquierda');
     stranger.setAttribute('aria-label', 'Hablar con el desconocido');
-    try { sessionStorage.setItem(introductionKey, 'yes'); } catch { /* Private browsing */ }
   }
-  try {
-    if (sessionStorage.getItem(introductionKey) === 'yes') introduce();
-  } catch { /* Keep the introduction for this page only. */ }
   const held = new Set();
   const directions = {
     arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1],
@@ -260,8 +255,8 @@ const lounge = (() => {
   function approach(point) {
     cancelRoute();
     if (point === table && !introduced) {
-      point = counter;
-      asking = true;
+      hint.textContent = 'Pregunta al bartender para conocer al desconocido';
+      return;
     }
     if (nearby === point) return arrive(point);
     destination = point;

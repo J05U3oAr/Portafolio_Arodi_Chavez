@@ -311,12 +311,12 @@ function displayConversation(active) {
 
 askArodi.onclick = () => {
   if (speech === referral) {
+    lounge.introduce();
     visitView('#salon');
     lounge.visitTable();
     return;
   }
   if (location.hash !== talk.hash) visitView(talk.hash, false);
-  lounge.introduce();
   setSpeech(referral);
   // The question is an explicit voice request. Respect any earlier mute choice.
   if (!soundChosen && sound.ariaPressed !== 'true') setSound(true);
