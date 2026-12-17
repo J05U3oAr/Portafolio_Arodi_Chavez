@@ -219,16 +219,26 @@ main { flex: 1; display: flex; flex-direction: column; }
 }
 #welcome::after { background: var(--bubble); transform: translateX(8px); }
 /* Stack the lines so the bubble and its close button stay still during speech. */
-#line {
+.speech {
   display: grid;
   align-items: center;
   margin: 0;
   font: clamp(20px, min(2.7cqw, 5.6cqh), 38px)/1 var(--pixel);
   text-wrap: balance;
 }
-#line span { grid-area: 1 / 1; visibility: hidden; }
-#line .current { visibility: visible; }
-#line b { color: #98234d; font-weight: normal; }
+.speech[hidden] { display: none; }
+#repeat {
+  background: transparent;
+  padding: 5px 0 0;
+  color: #882244;
+  font-size: 21px;
+  border: none;
+}
+#repeat:hover { text-decoration: underline; }
+#repeat:focus-visible { outline-color: #882244; }
+.speech span { grid-area: 1 / 1; visibility: hidden; }
+.speech .current { visibility: visible; }
+.speech b { color: #98234d; font-weight: normal; }
 #end-talk {
   position: absolute;
   right: 2px;
@@ -254,11 +264,11 @@ main { flex: 1; display: flex; flex-direction: column; }
   }
   #welcome::before, #welcome::after { top: 100%; left: calc(50% - 12px); transform: rotate(-90deg); }
   #welcome::after { transform: translateY(-8px) rotate(-90deg); }
-  #line { font-size: clamp(20px, min(6.6cqw, 5.6cqh), 38px); }
+  .speech { font-size: clamp(20px, min(6.6cqw, 5.6cqh), 38px); }
 }
 @container (height < 360px) and (aspect-ratio >= 6/5) {
   #welcome { top: 5%; width: min(360px, 50cqw - 18cqh - 42px); padding: 8px 34px 12px 10px; }
-  #line { font-size: clamp(17px, 3.2cqw, 24px); }
+  .speech { font-size: clamp(17px, 3.2cqw, 24px); }
   #end-talk { height: 32px; width: 32px; font-size: 25px; }
 }
 #replies {
@@ -282,17 +292,34 @@ main { flex: 1; display: flex; flex-direction: column; }
   background: #421f3b;
   box-shadow: inset 0 -5px #250f29, 0 4px #0b0616;
   color: #ffcf95;
-  font: clamp(19px, 4.6vw, 32px)/1 var(--pixel);
+  font: clamp(20px, 2.6vw, 31px)/1 var(--pixel);
 }
 #replies #make-cocktail { color: #88f6ed; background: #183442; box-shadow: inset 0 -5px #112133, 0 4px #0b0616; }
 #replies :is(svg, canvas) { width: clamp(24px, 6vw, 40px); stroke: none; }
+#replies #ask-arodi {
+  width: min(35vw, 390px);
+  color: #ffadc2;
+  background: #471c31;
+  box-shadow: inset 0 -5px #2c1025, 0 4px #0b0616;
+}
+#replies > * > svg, #replies > * > canvas { flex-shrink: 0; }
+@media (max-width: 760px) and (orientation: portrait) {
+  #replies { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px 4vw 16px; }
+  #replies > *, #replies #ask-arodi { width: 100%; padding-block: 6px 9px; min-height: 45px; }
+  #replies #ask-arodi { grid-column: 1 / -1; }
+}
+@media (orientation: landscape) and (max-width: 840px) {
+  #replies { padding-inline: 1.5vw; gap: 1vw; }
+  #replies > * { width: 30vw; font-size: clamp(17px, 2.6vw, 23px); }
+  #replies #ask-arodi { width: 36vw; }
+}
 #replies > :is(:hover, :focus-visible) { filter: brightness(1.24); }
 @media (max-width: 370px) {
   #replies > * { font-size: 17px; padding-inline: 3px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   #replies { padding-block: 6px 10px; }
-  #replies > * { padding-block: 5px 8px; font-size: 23px; }
+  #replies > * { padding-block: 5px 8px; font-size: clamp(16px, 2.55vw, 23px); }
   #replies :is(svg, canvas) { width: 26px; }
 }
 .paused * { animation: none !important; transition: none !important; }
@@ -480,6 +507,90 @@ pre.error { color: var(--pink); }
 }
 @media (max-height: 620px) and (orientation: landscape) and (max-width: 690px) {
   h1 small { display: none; }
+}
+
+/* The conversation at the candlelit table. */
+#details:has(#mesa:not([hidden])) {
+  background: #1c101d;
+  border-color: #b77753;
+  --edge: #71404a;
+}
+#details:has(#mesa:not([hidden])) .panel-head {
+  background: #32182a;
+  padding-block: 9px;
+}
+#details:has(#mesa:not([hidden])) .panel-head h2 {
+  font-size: clamp(25px, 5vw, 36px);
+  color: #ffd99e;
+}
+#details:has(#mesa:not([hidden])) .content { padding: 0; }
+.meeting { display: grid; grid-template-columns: 41% 1fr; }
+.silhouette {
+  min-height: 308px;
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(to top, #1c101d, transparent 38%),
+    repeating-linear-gradient(174deg, #1b0c21ba 0 15px, transparent 16px 28px),
+    radial-gradient(ellipse at 59% 43%, #ffe298, #ac4e32 49%, #331228 84%);
+}
+.silhouette img {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  width: 108%;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  filter: drop-shadow(8px 0 14px #3d101e);
+}
+.silhouette::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 72%, #1c101d);
+}
+.exchange { align-self: center; padding: 24px clamp(17px, 3vw, 32px); }
+.exchange h3 { color: #ffa588; font-size: 38px; }
+.exchange p { margin: 10px 0 18px; color: #ffedce; }
+.questions { display: grid; gap: 10px; }
+.questions button {
+  border: 2px solid #905252;
+  color: #ffdfa8;
+  background: #38192b;
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 25px;
+  border-radius: 5px;
+}
+.questions button::before { content: '› '; color: #ff718d; }
+.questions button:is(:hover, [aria-expanded=true]) { border-color: #ffc57d; background: #562536; }
+#about, #contact { padding: clamp(18px, 3vw, 30px); border-top: 2px solid var(--edge); }
+#mesa:has([aria-expanded=true]) .meeting { grid-template-columns: 128px 1fr; }
+#mesa:has([aria-expanded=true]) .silhouette { min-height: 130px; }
+#mesa:has([aria-expanded=true]) .exchange { padding: 12px; }
+#mesa:has([aria-expanded=true]) .exchange p { display: none; }
+#mesa:has([aria-expanded=true]) .exchange h3 { font-size: 29px; margin-bottom: 8px; }
+#mesa:has([aria-expanded=true]) .questions { grid-template-columns: 1fr 1fr; }
+@media (max-width: 600px) {
+  .meeting { display: block; }
+  .silhouette { min-height: clamp(145px, 27dvh, 230px); }
+  .silhouette img { width: min(90%, 27dvh); }
+  .exchange { padding: 8px 18px 20px; }
+  .exchange h3 { font-size: 32px; }
+  #mesa:has([aria-expanded=true]) .silhouette { display: none; }
+  #mesa:has([aria-expanded=true]) .questions button { font-size: 21px; padding: 8px 5px; }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .meeting { display: grid; grid-template-columns: 32% 1fr; }
+  .silhouette { min-height: 196px; }
+  .silhouette img { width: 106%; }
+  #mesa:has([aria-expanded=true]) .meeting { display: flex; }
+  #mesa:has([aria-expanded=true]) .exchange { flex: 1; }
+  #mesa:has([aria-expanded=true]) .silhouette { width: 120px; }
+  .exchange { padding: 10px 16px; }
+  .exchange p { margin: 4px 0 8px; font-size: 14px; }
+  .questions { grid-template-columns: 1fr 1fr; }
+  .questions button { font-size: 21px; padding: 8px; }
 }
 
 /* The menu opens to one illustrated drink per spread. */
@@ -681,8 +792,58 @@ main[hidden] { display: none; }
 #world > img { cursor: pointer; }
 #actors { pointer-events: none; }
 
+/* The chair, table rim and lamp sit in front of the guest in the 1774px room. */
+#stranger {
+  position: absolute;
+  left: 198px;
+  top: 453px;
+  width: 144px;
+  height: 212px;
+  padding: 0;
+  border: none;
+  background: none;
+  filter: drop-shadow(0 3px 3px #170720b0);
+}
+#stranger.in-front { z-index: 1; }
+#stranger img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  clip-path: polygon(0 0,100% 0,100% 54%,91% 60%,77% 61%,67% 63%,63% 66%,63% 71%,68% 75%,83% 79%,100% 81%,100% 100%,0 100%,0 50%,22% 50%,27% 54%,32% 65%,33% 75%,40% 75%,40% 67%,34% 57%,29% 50%,0 50%);
+}
+#stranger span {
+  position: absolute;
+  display: none;
+  left: 79%;
+  top: -18px;
+  padding: 0 12px 7px;
+  font: 42px/.94 var(--pixel);
+  letter-spacing: 2px;
+  color: #50132b;
+  background: #ffdfa1;
+  border: 4px solid #290f25;
+  border-radius: 10px;
+  box-shadow: inset 0 -5px #ef9a56;
+}
+#stranger span::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 100%;
+  border: 9px solid transparent;
+  border-left-color: #ef9a56;
+  border-top-color: #ef9a56;
+}
+.introduced #stranger span { display: block; }
+#room:has(#visit-table.ready) #stranger span { display: none; }
+#stranger:hover { filter: drop-shadow(0 0 8px #ffc271); }
+
+
 /* Mount the frame on the sloping face of the pillar, behind the guest. */
 #employee {
+  background: none;
+  padding: 0;
+  border: 0;
   position: absolute;
   left: 1298px;
   top: 196px;
@@ -732,7 +893,6 @@ main[hidden] { display: none; }
   border-radius: 6px;
   pointer-events: none;
 }
-#room:has(#inspect.ready) #employee::after { bottom: calc(100% + 114px); }
 .hud {
   display: flex;
   justify-content: center;
@@ -747,19 +907,19 @@ main[hidden] { display: none; }
 #controls span:last-child { display: none; }
 .destinations { display: flex; gap: 12px; }
 .destinations button { min-width: 144px; min-height: 48px; font-size: 28px; }
-#inspect {
+#visit-table {
   color: #ffe19b;
   background: #472632;
   border-color: #eab063;
   box-shadow: inset 0 -3px #2a1521;
 }
-#inspect:is(:hover, .ready) { background: #ffcf79; color: var(--ink); box-shadow: inset 0 -3px #b8713b; }
+#visit-table:is(:hover, .ready) { background: #ffcf79; color: var(--ink); box-shadow: inset 0 -3px #b8713b; }
 @media (pointer: coarse), (max-width: 620px) {
   #controls span:first-child { display: none; }
   #controls span:last-child { display: inline; }
 }
 @media (pointer: coarse) {
-  .destinations span { display: none; }
+  .destinations .key, #approach span { display: none; }
 }
 @media (max-width: 740px) {
   #explore { padding: 0 8px; font-size: 21px; gap: 5px; }
@@ -777,12 +937,14 @@ main[hidden] { display: none; }
   h1 { font-size: 23px; }
   .tools { gap: 4px; }
   #explore { font-size: 19px; padding: 0 6px; }
-  .destinations span { display: none; }
+  .destinations .key, #approach span { display: none; }
   .destinations button { font-size: 20px; }
+  .destinations { flex-shrink: 0; }
 }
 @media (max-width: 355px) {
   .tools button { width: 32px; height: 34px; }
-  h1 { font-size: 20px; }
+  h1 { font-size: 19px; }
+  #explore { font-size: 17px; }
 }
 @media (max-height: 480px) {
   .hud { padding-block: 5px; }

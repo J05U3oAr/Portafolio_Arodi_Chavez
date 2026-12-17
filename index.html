@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#100d20">
   <title>Arodi Chávez · Desarrollador Fullstack Junior</title>
   <meta name="description" content="Conoce a Arodi Chávez, desarrollador fullstack junior de Guatemala. Explora proyectos, habilidades y una simulación de API desde la barra.">
-  <link rel="stylesheet" href="styles.css?v=galeria-husl">
+  <link rel="stylesheet" href="styles.css?v=mesa1">
   <script defer src="drinks.js"></script>
   <script defer src="mix-art.js"></script>
   <script defer src="bartender.js"></script>
   <script defer src="guest.js"></script>
-  <script defer src="lounge.js?v=retrato"></script>
+  <script defer src="lounge.js?v=mesa1"></script>
   <script defer src="mixer.js"></script>
-  <script defer src="main.js?v=opciones"></script>
+  <script defer src="main.js?v=mesa1"></script>
   <script defer src="demo.js"></script>
   <script defer src="gallery.js?v=calculadora"></script>
 </head>
@@ -52,17 +52,21 @@
     </div>
   </header>
   <audio id="bartender-voice" src="Media/bienvenida-carlos.mp3" preload="auto"></audio>
+  <audio id="arodi-voice" src="Media/pregunta-arodi.mp3" preload="metadata"></audio>
   <div id="room">
     <div id="viewport" tabindex="-1" aria-label="Salón del bar" role="region" aria-describedby="controls">
       <div id="world">
         <img src="Media/interior.png" draggable="false" alt="Bar isométrico con el bartender detrás del mostrador, arriba a la izquierda.">
-        <a id="employee" href="#about" aria-haspopup="dialog" aria-keyshortcuts="1" tabindex="-1"
-           aria-label="Empleado del mes · Sobre mí" draggable="false">
+        <button id="employee" type="button" tabindex="-1" aria-label="Preguntar por el empleado del mes">
           <span class="frame">
             <img src="Media/arodi.png" alt="Arodi Chávez" draggable="false">
             <span class="plaque">Empleado<br>del mes</span>
           </span>
-        </a>
+        </button>
+        <button id="stranger" type="button" tabindex="-1" aria-label="Preguntar al bartender por el hombre de la mesa">
+          <img src="Media/desconocido.png" alt="" draggable="false" width="64" height="94">
+          <span aria-hidden="true">•••</span>
+        </button>
         <canvas id="actors" width="1774" height="887" aria-hidden="true"></canvas>
       </div>
     </div>
@@ -73,7 +77,9 @@
       </div>
       <div class="destinations">
         <button id="approach" aria-keyshortcuts="E" aria-label="Hablar con el bartender">Hablar <span>[E]</span></button>
-        <button id="inspect" aria-keyshortcuts="1" aria-label="Ver el retrato del empleado del mes" aria-haspopup="dialog">Retrato <span>[1]</span></button>
+        <button id="visit-table" aria-keyshortcuts="1" aria-label="Preguntar al bartender por Arodi">
+          <span class="table-action">Sobre Arodi</span> <span class="key">[1]</span>
+        </button>
       </div>
     </div>
   </div>
@@ -92,7 +98,7 @@
         </svg>
       </a>
       <div id="welcome" hidden>
-        <p id="line" aria-live="polite" aria-atomic="true">
+        <p id="line" class="speech" aria-live="polite" aria-atomic="true">
           <span data-start="0"><b>¡Hey!</b> Bienvenido al bar de Arodi.</span>
           <span data-start="2.56">Ponte cómodo, estás en tu casa.</span>
           <span data-start="4.89">Cuéntame…</span>
@@ -100,6 +106,16 @@
           <span data-start="7.97">o prefieres aventurarte y preparar tu propio cóctel?</span>
           <span data-start="11.08" class="current">¿Qué te gustaría hacer?</span>
         </p>
+        <p id="referral" class="speech" aria-live="polite" aria-atomic="true" hidden>
+          <span data-start="0">¿Qué…?</span>
+          <span data-start="1.55">¿Quieres saber más sobre <b>Arodi</b>…?</span>
+          <span data-start="3.85">Bueno, pues en ese caso</span>
+          <span data-start="5.78">tendrás que hablar con el hombre</span>
+          <span data-start="7.06">que está sentado en la mesa de por allá.</span>
+          <span data-start="9.55">Él te puede dar más información.</span>
+          <span data-start="11.9">Incluso <b>su contacto.</b></span>
+        </p>
+        <button id="repeat" type="button" hidden>↻ Repetir</button>
         <button id="end-talk" aria-label="Terminar conversación" title="Terminar conversación (Esc)">×</button>
       </div>
       <div id="shelves" role="group" aria-label="Botellas de tecnologías" hidden>
@@ -131,6 +147,15 @@
         <canvas width="20" height="20" data-drink="projects" aria-hidden="true"></canvas>
         Armar mi cóctel
       </a>
+      <button id="ask-arodi" type="button" aria-controls="welcome">
+        <svg viewBox="0 0 20 20" aria-hidden="true" shape-rendering="crispEdges">
+          <path fill="#80b980" d="M8 11h2v4h2v-2h4v2h-2v2h-4v2H8v-3H5v-2H3v-2h4v2h1z"/>
+          <path fill="#ba2457" d="M3 4h3V2h8v2h3v5h-2v2h-2v2H7v-2H5V9H3z"/>
+          <path fill="#ff5269" d="M3 4h4v2H5v2H3zm5 2V3h6v2h-4v2h2v2H9V7H8zm5 2h4v2h-4v2H7v-2h6z"/>
+          <path fill="#ffb5a1" d="M5 3h2v2H5zm5-1h4v2h-4zm4 4h3v2h-3z"/>
+        </svg>
+        <span>Quiero saber más de Arodi</span>
+      </button>
     </div>
     <div id="mix-panel" hidden>
       <button id="exit-mix" title="Volver a la barra (Esc)">← Barra</button>
@@ -206,17 +231,6 @@
           <a href="#api-demo" aria-keyshortcuts="4" aria-label="Pedir Violeta fizz para ver Demo API">Pedir trago</a>
         </div>
       </article>
-      <article class="spread" hidden>
-        <div class="illustration">
-          <canvas width="20" height="20" data-drink="contact" aria-hidden="true"></canvas>
-          <h3>Old Fashioned</h3>
-        </div>
-        <div class="recipe">
-          <h2>Contacto</h2>
-          <p>Mis correos, mi perfil de GitHub y mi LinkedIn para que conversemos.</p>
-          <a href="#contact" aria-keyshortcuts="5" aria-label="Pedir Old Fashioned para ver Contacto">Pedir trago</a>
-        </div>
-      </article>
     </div>
     <div class="pager">
       <button id="prev" aria-label="Página anterior" aria-keyshortcuts="ArrowLeft">←</button>
@@ -232,19 +246,42 @@
       <button id="close" aria-label="Volver a la barra" title="Volver a la barra (Esc)" autofocus>×</button>
     </div>
     <div class="content">
-      <section id="about" hidden>
-        <div class="profile">
-          <img src="Media/arodi.png" alt="Retrato de Arodi Chávez">
-          <div>
-            <h3>Arodi Chávez</h3>
-            <strong>Desarrollador Fullstack Junior</strong>
-            <p>Guatemala · 14.6349° N · 90.5069° W</p>
+      <section id="mesa" hidden>
+        <div class="meeting">
+          <div class="silhouette" aria-hidden="true"><img src="Media/desconocido.png" alt=""></div>
+          <div class="exchange">
+            <h3>El desconocido</h3>
+            <p>El bartender me dijo que vendrías. ¿Qué quieres saber de Arodi?</p>
+            <div class="questions">
+              <button aria-controls="about" aria-expanded="false">¿Quién es Arodi?</button>
+              <button aria-controls="contact" aria-expanded="false">¿Cómo lo contacto?</button>
+            </div>
           </div>
         </div>
-        <p>Construyo desde la interfaz hasta la base de datos. Me interesa entender cómo funciona cada capa del stack. Trabajo cómodo tanto en la lógica del servidor como en la experiencia de usuario.</p>
-        <p>Aprendo construyendo. Entiendo mejor un concepto cuando lo implemento, lo rompo y lo arreglo. Por eso comienzo cada proyecto por el problema que quiero resolver.</p>
-        <p>Busco unirme a un equipo donde pueda trabajar en varias partes del producto, seguir aprendiendo en producción y contribuir desde el primer día.</p>
-        <a class="link" href="#skills">Ver habilidades →</a>
+        <div id="about" hidden>
+          <div class="profile">
+            <img src="Media/arodi.png" alt="Retrato de Arodi Chávez">
+            <div>
+              <h3>Arodi Chávez</h3>
+              <strong>Desarrollador Fullstack Junior</strong>
+              <p>Guatemala · 14.6349° N · 90.5069° W</p>
+            </div>
+          </div>
+          <p>Construyo desde la interfaz hasta la base de datos. Me interesa entender cómo funciona cada capa del stack. Trabajo cómodo tanto en la lógica del servidor como en la experiencia de usuario.</p>
+          <p>Aprendo construyendo. Entiendo mejor un concepto cuando lo implemento, lo rompo y lo arreglo. Por eso comienzo cada proyecto por el problema que quiero resolver.</p>
+          <p>Busco unirme a un equipo donde pueda trabajar en varias partes del producto, seguir aprendiendo en producción y contribuir desde el primer día.</p>
+          <a class="link" href="#skills">Ver habilidades →</a>
+        </div>
+        <div id="contact" hidden>
+          <h3>¿Construimos algo juntos?</h3>
+          <p>Busco un equipo donde pueda aprender en producción y aportar desde el primer día. Estoy disponible para trabajar como desarrollador fullstack junior.</p>
+          <div class="contacts">
+            <a href="mailto:chaarodi@gmail.com"><span>Personal</span> chaarodi@gmail.com</a>
+            <a href="mailto:cha241112@uvg.edu.gt"><span>Estudiantil</span> cha241112@uvg.edu.gt</a>
+            <a href="https://github.com/J05U3oAr" target="_blank" rel="noopener">GitHub ↗</a>
+            <a href="https://www.linkedin.com/in/arodi-chávez-449b133ba" target="_blank" rel="noopener">LinkedIn ↗</a>
+          </div>
+        </div>
       </section>
 
       <section id="projects" hidden>
@@ -559,16 +596,6 @@
         <pre role="status">Esperando solicitud…</pre>
       </section>
 
-      <section id="contact" hidden>
-        <h3>¿Construimos algo juntos?</h3>
-        <p>Busco un equipo donde pueda aprender en producción y aportar desde el primer día. Estoy disponible para trabajar como desarrollador fullstack junior.</p>
-        <div class="contacts">
-          <a href="mailto:chaarodi@gmail.com"><span>Personal</span> chaarodi@gmail.com</a>
-          <a href="mailto:cha241112@uvg.edu.gt"><span>Estudiantil</span> cha241112@uvg.edu.gt</a>
-          <a href="https://github.com/J05U3oAr" target="_blank" rel="noopener">GitHub ↗</a>
-          <a href="https://www.linkedin.com/in/arodi-chávez-449b133ba" target="_blank" rel="noopener">LinkedIn ↗</a>
-        </div>
-      </section>
     </div>
   </dialog>
   <dialog id="gallery" aria-labelledby="gallery-title">
