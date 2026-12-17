@@ -451,15 +451,6 @@ window.onkeydown = event => {
   if (event.key === 'Escape' && !welcome.hidden) return endConversation();
   if (event.key.toLowerCase() === 'e' && !talk.hidden) talk.click();
   if (event.key.toLowerCase() === 'm') cover.click();
-  if ((event.key === '1' || event.key === '5') && !mixer.active) {
-    if (!lounge.introduced) {
-      visitView(talk.hash, false);
-      askArodi.focus();
-    } else {
-      visitView('#salon');
-      lounge.visitTable();
-    }
-  }
   if ((order || mixer.active) && event.key === 'Escape') backToBar();
   menu.find(item => item.getAttribute('aria-keyshortcuts') === event.key)?.click();
 };
