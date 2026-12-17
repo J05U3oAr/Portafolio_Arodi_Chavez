@@ -13,8 +13,15 @@
       ['recomendacion', 'Recomendación de cine', 'Sofía muestra una ficha de Blade Runner con su año y enlaces a TMDB e IMDb.'],
       ['fuentes', 'Fuentes consultables', 'La comparación reúne referencias a TMDB, IMDb y Google Books.'],
       ['error', 'Servicio no disponible', 'El chat señala el envío fallido y muestra un mensaje ante una caída simulada del servicio.']
+    ],
+    mediproyecto: [
+      ['calendario', 'Calendario de recordatorios', 'El calendario marca el día de una cita ficticia y la muestra en los recordatorios próximos.'],
+      ['formulario', 'Programar un recordatorio', 'Formulario para indicar el nombre de una cita, la fecha y la hora.'],
+      ['inicio', 'Inicio de HusL', 'Menú de la app con accesos a guías, mapa, recordatorios y emergencias.'],
+      ['guias', 'Biblioteca de guías', 'Lista de guías de primeros auxilios que incluye fracturas, quemaduras y desmayos.']
     ]
   };
+  const contextLabels = { agichat: 'Demo simulada', mediproyecto: 'En emulador' };
   const viewer = document.querySelector('#gallery');
   const stage = viewer.querySelector('.gallery-stage');
   const image = stage.querySelector('img');
@@ -25,7 +32,7 @@
     stage.classList.toggle('zoomed', enabled);
     zoom.setAttribute('aria-pressed', String(enabled));
     zoom.textContent = enabled ? 'Ajustar' : 'Ampliar';
-    // Start just before the main content, leaving the sidebar reachable by scrolling.
+    // Skip part of the Nexus sidebar on small screens while keeping it reachable by scrolling.
     const offset = enabled && album === 'nexus' && stage.clientWidth < 680 ? image.clientWidth * 0.18 : 0;
     stage.scrollTo(offset, 0);
   }
@@ -39,8 +46,7 @@
     image.src = 'Media/' + album + '/' + file + '.webp';
     viewer.querySelector('.gallery-label').textContent = label;
     viewer.querySelector('.gallery-position').textContent =
-      (index + 1) + ' de ' + slides.length +
-      (album === 'agichat' ? ' · Demo simulada' : ' · Datos de ejemplo');
+      (index + 1) + ' de ' + slides.length + ' · ' + (contextLabels[album] ?? 'Datos de ejemplo');
   }
 
   for (const cover of document.querySelectorAll('[data-gallery]')) {
@@ -48,6 +54,7 @@
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       album = cover.dataset.gallery;
+      viewer.dataset.orientation = cover.dataset.orientation ?? 'landscape';
       viewer.querySelector('h2').textContent = cover.closest('article').querySelector('h3').textContent;
       display(0);
       viewer.showModal();
