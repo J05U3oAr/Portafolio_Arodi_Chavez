@@ -1,5 +1,12 @@
 (() => {
   const albums = {
+    breakout: [
+      ['duelo', 'Dos jugadores', 'Dos palas comparten el tablero de bloques de colores. El marcador está empatado a 20 puntos.'],
+      ['menu', 'Menú principal', 'El menú de Breakout permite iniciar una partida, consultar las instrucciones y ver los puntajes destacados.'],
+      ['controles', 'Controles del teclado', 'El primer jugador usa A y D, y el segundo usa las flechas. P pausa la partida y Q permite salir.'],
+      ['individual', 'Partida individual a velocidad rápida', 'Una sola pala devuelve la pelota hacia los bloques. El jugador lleva 10 puntos.'],
+      ['resultado', 'Resultado de la partida', 'La partida de dos jugadores termina 30 a 20. El juego ofrece reintentar o volver al menú.']
+    ],
     nexus: [
       ['mapa', 'Mapa de viviendas', 'Vista 3D con filtros de disponibilidad, ocupación y tipo de oferta.'],
       ['calendario', 'Calendario de reservas', 'La administración consulta la ocupación del mes y las próximas reservas.'],
@@ -27,7 +34,7 @@
       ['metricas', 'Resultados del recorrido urbano', 'Tabla de consumo de hidrógeno y energía entregada por la celda en los 300 segundos del recorrido de ejemplo.']
     ]
   };
-  const contextLabels = { agichat: 'Demo simulada', mediproyecto: 'En emulador' };
+  const contextLabels = { breakout: 'En terminal', agichat: 'Demo simulada', mediproyecto: 'En emulador' };
   const viewer = document.querySelector('#gallery');
   const stage = viewer.querySelector('.gallery-stage');
   const image = stage.querySelector('img');

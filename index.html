@@ -15,7 +15,7 @@
   <script defer src="mixer.js"></script>
   <script defer src="main.js?v=opciones"></script>
   <script defer src="demo.js"></script>
-  <script defer src="gallery.js?v=hidrogeno"></script>
+  <script defer src="gallery.js?v=breakout"></script>
 </head>
 <body>
   <header id="hero">
@@ -282,19 +282,28 @@
           <div class="project-info">
             <div class="project-num">02 / C++ + Terminal</div>
             <h3 class="project-name">Breakout en ASCII</h3>
-            <p class="project-desc">
-              Juego de Breakout construido en C++ para ejecutarse dentro de la terminal. La experiencia visual se realizó con caracteres ASCII y la lógica del juego se trabajó mediante procesos con hilos.
-            </p>
+            <div class="project-overview">
+              <a class="gallery-cover" data-gallery="breakout" href="Media/breakout/duelo.webp" aria-haspopup="dialog"
+                 aria-label="Ver 5 capturas de Breakout en ASCII">
+                <img src="Media/breakout/portada.webp" width="740" height="558" loading="lazy" decoding="async"
+                     alt="Partida en la terminal con dos palas, bloques de colores y empate a 20 puntos">
+                <span>Ver 5 capturas
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7"/>
+                  </svg>
+                </span>
+              </a>
+              <div>
+                <p>Rompe los bloques en la terminal, solo o con otra persona en el mismo teclado. En el modo individual puedes elegir entre velocidad media y rápida.</p>
+                <p><strong>Cómo funciona</strong>Cuatro hilos coordinan el teclado, la pelota, el dibujo en pantalla y las colisiones con los bloques.</p>
+              </div>
+            </div>
             <div class="project-stack">
               <span class="stack-tag lang">C++</span>
               <span class="stack-tag tool">ASCII</span>
               <span class="stack-tag tool">Terminal</span>
-              <span class="stack-tag tool">Hilos</span>
-            </div>
-            <div class="project-highlights">
-              <div class="project-highlight">Renderizado completo en consola con código ASCII</div>
-              <div class="project-highlight">Movimiento y mecánicas coordinadas con hilos</div>
-              <div class="project-highlight">Proyecto orientado a microprocesadores y concurrencia</div>
+              <span class="stack-tag tool">ncurses</span>
+              <span class="stack-tag tool">Pthreads</span>
             </div>
           </div>
           <div class="project-links">
