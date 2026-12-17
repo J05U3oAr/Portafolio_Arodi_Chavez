@@ -15,11 +15,23 @@ const lounge = (() => {
     x: 609, y: 472, radius: 146, markerX: 551, markerY: 137,
     hash: '#hablar', hint: 'El bartender te espera', button: document.querySelector('#approach')
   };
-  const portrait = {
-    x: 1246, y: 419, radius: 116, markerX: 1327, markerY: 93,
-    hash: '#about', hint: 'Empleado del mes', button: document.querySelector('#inspect')
+  const stranger = document.querySelector('#stranger');
+  const table = {
+    x: 454, y: 554, radius: 120, markerX: 268, markerY: 401,
+    hash: '#mesa', hint: 'El desconocido'
   };
-  const stops = [counter, portrait];
+  const poster = {
+    x: 1246, y: 419, radius: 116, markerX: 1327, markerY: 93,
+    hint: 'Empleado del mes', preview: true
+  };
+  const stops = [counter, table, poster];
+  let introduced = false;
+  let asking = false;
+  function introduce() {
+    introduced = true;
+    room.classList.add('introduced');
+    stranger.setAttribute('aria-label', 'Hablar con el desconocido');
+  }
   const held = new Set();
   const directions = {
     arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1],
@@ -66,7 +78,8 @@ const lounge = (() => {
     const spanX = width / zoom;
     const spanY = height / zoom;
     // Pan from the counter to the sofa as the guest crosses the rug on narrow screens.
-    const lookAt = 630 + Math.max(0, player.x - carpet.x) * 2.8;
+    const lookAt = 630 + Math.max(0, player.x - carpet.x) * 2.8
+      - Math.max(0, 720 - player.x);
     const focusX = Math.max(player.x - spanX * .29, Math.min(player.x + spanX * .29, lookAt));
     const left = spanX >= canvas.width ? (spanX - canvas.width) / 2
       : Math.max(spanX - canvas.width, Math.min(0, spanX / 2 - focusX));
@@ -82,15 +95,20 @@ const lounge = (() => {
   }
 
   function cancelRoute() {
+    asking = false;
     if (destination === landing) Object.assign(player, landing);
     destination = null;
   }
 
   function move(seconds) {
     const walkingIn = destination === landing || destination === carpet;
-    if (walkingIn && !animated) {
+    if (destination && !animated) {
+      const goal = walkingIn ? carpet : destination;
+      player.facing = goal.x < player.x ? -1 : 1;
+      player.back = goal.y < player.y;
+      player.x = goal.x;
+      player.y = goal.y;
       destination = null;
-      Object.assign(player, carpet);
       positionCamera();
       return true;
     }
@@ -131,13 +149,19 @@ const lounge = (() => {
   }
 
   function proximity() {
-    const inRange = stops.find(point =>
+    const inRange = stops.find(point => (introduced || point !== table) &&
       Math.hypot(player.x - point.x, (player.y - point.y) * 1.45) < point.radius
     );
+    const message = asking ? 'Pregunta por Arodi en la barra' : inRange?.hint ?? 'Explora el bar';
+    if (hint.textContent !== message) hint.textContent = message;
     if (inRange === nearby) return;
+    if (nearby === poster && inRange !== poster) posterDismissed = false;
     nearby = inRange;
-    for (const point of stops) point.button.classList.toggle('ready', nearby === point);
-    hint.textContent = nearby?.hint ?? 'Explora el bar';
+    counter.button.classList.toggle('ready', Boolean(nearby));
+    counter.button.disabled = !nearby;
+    counter.button.firstChild.textContent = nearby === poster ? 'Ver cartel ' : 'Hablar ';
+    counter.button.setAttribute('aria-label', nearby === poster ? 'Ampliar cartel del empleado del mes' : nearby === table ? 'Hablar con el desconocido' : 'Hablar con el bartender');
+    if (nearby === poster) showPoster();
     if (nearby && destination !== nearby) chime([659, 880]);
   }
 
@@ -168,6 +192,8 @@ const lounge = (() => {
     }
     drawGuest(ctx, player, animated && moving);
     const lift = animated ? Math.round(Math.sin(time / 310) * 4) : 0;
+    // A visitor walking behind the seat passes behind the seated figure.
+    stranger.classList.toggle('in-front', player.x < 370);
     const markerX = nearby?.markerX ?? player.x;
     const markerY = (nearby?.markerY ?? player.y - 221) + lift;
     for (let i = 0; i < 6; i++) {
@@ -186,9 +212,9 @@ const lounge = (() => {
     const approaching = destination;
     const moving = move(seconds);
     proximity();
-    // Only a deliberate visit opens a conversation or profile on arrival.
-    if (approaching && !destination && approaching === nearby) {
-      visitView(approaching.hash);
+    // The poster opens on approach. Conversations require the interaction key.
+    if (approaching === poster && !destination && approaching === nearby) {
+      arrive(approaching);
       return;
     }
     if (moving || (animated && time - lastPaint > 65)) {
@@ -213,6 +239,7 @@ const lounge = (() => {
       visited = true;
       previousTime = performance.now();
       positionCamera();
+      proximity();
       paint(previousTime, false);
       viewport.focus({ preventScroll: true });
     }
@@ -225,18 +252,39 @@ const lounge = (() => {
     if (!entering) toggle.focus({ preventScroll: true });
   }
 
+  function arrive(point) {
+    if (point === poster) {
+      posterDismissed = false;
+      return showPoster();
+    }
+    const prompt = asking;
+    visitView(point.hash);
+    if (prompt) document.querySelector('#ask-arodi').focus({ preventScroll: true });
+  }
+
   function approach(point) {
     cancelRoute();
-    if (nearby === point) {
-      visitView(point.hash);
-    } else {
-      destination = point;
-      viewport.focus({ preventScroll: true });
+    if (point === table && !introduced) {
+      hint.textContent = 'Pregunta al bartender para conocer al desconocido';
+      return;
     }
+    if (nearby === point) return;
+    destination = point;
+    viewport.focus({ preventScroll: true });
   }
+
+  const posterDialog = document.querySelector('#poster');
+  let posterDismissed = false;
+  function showPoster() {
+    if (posterDismissed || posterDialog.open || document.querySelector('#details').open) return;
+    posterDialog.showModal();
+  }
+  posterDialog.addEventListener('close', () => { posterDismissed = true; });
+  document.querySelector('#close-poster').onclick = () => posterDialog.close();
 
   function keydown(event) {
     const key = event.key.toLowerCase();
+    if (posterDialog.open) return;
     if (Object.hasOwn(directions, key)) {
       event.preventDefault();
       cancelRoute();
@@ -244,9 +292,7 @@ const lounge = (() => {
     } else if (!event.repeat && key === 'escape') {
       switchView();
     } else if (!event.repeat && key === 'e') {
-      approach(counter);
-    } else if (!event.repeat && key === '1') {
-      approach(portrait);
+      if (nearby) arrive(nearby);
     }
   }
 
@@ -256,15 +302,26 @@ const lounge = (() => {
     const y = (event.clientY - bounds.top) / zoom;
     if (x > 438 && x < 675 && y > 120 && y < 355) {
       approach(counter);
+    } else if (x > 1288 && x < 1370 && y > 180 && y < 290) {
+      approach(poster);
+    } else if (x > 222 && x < 423 && y > 568 && y < 683) {
+      approach(table);
     } else {
       cancelRoute();
       destination = floorPoint(x, y);
     }
   };
+  stranger.onclick = () => approach(table);
+  document.querySelector('#employee').onclick = () => approach(poster);
   toggle.onclick = switchView;
-  for (const point of stops) point.button.onclick = () => approach(point);
+    counter.button.onclick = () => { if (nearby) arrive(nearby); };
   window.addEventListener('keyup', event => held.delete(event.key.toLowerCase()));
   window.addEventListener('blur', resetInput);
   new ResizeObserver(positionCamera).observe(viewport);
-  return { display, keydown, update, inspect: () => approach(portrait), get active() { return !room.hidden; } };
+  return {
+    display, keydown, update, introduce,
+    visitTable: () => approach(table),
+    get introduced() { return introduced; },
+    get active() { return !room.hidden; }
+  };
 })();

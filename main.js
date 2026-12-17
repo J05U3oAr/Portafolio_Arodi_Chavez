@@ -3,8 +3,21 @@ const book = document.querySelector('#book');
 const cover = document.querySelector('#open-book');
 const pages = [...book.querySelectorAll('.spread')];
 let currentPage = 0;
-const employee = document.querySelector('#employee');
-const menu = [employee, ...book.querySelectorAll('a')];
+const menu = [...book.querySelectorAll('a')];
+const questions = [...document.querySelectorAll('#mesa .questions button')];
+
+function showAnswer(choice) {
+  for (const button of questions) {
+    const selected = button === choice;
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+    button.setAttribute('aria-expanded', String(selected));
+  }
+  document.querySelector('.content').scrollTop = 0;
+}
+for (const button of questions) {
+  button.onclick = () => showAnswer(button.ariaExpanded === 'true' ? null : button);
+}
+
 const orderStatus = document.querySelector('#order-status');
 const talk = document.querySelector('#talk');
 const welcome = document.querySelector('#welcome');
@@ -13,10 +26,40 @@ const seeMenu = document.querySelector('#see-menu');
 const makeCocktail = document.querySelector('#make-cocktail');
 const motion = document.querySelector('#motion');
 const sound = document.querySelector('#sound');
-const voice = document.querySelector('#bartender-voice');
-const lines = [...document.querySelectorAll('#line [data-start]')];
-let currentLine = lines.at(-1);
+const askArodi = document.querySelector('#ask-arodi');
+const repeat = document.querySelector('#repeat');
+const greeting = document.querySelector('#line');
+const referral = document.querySelector('#referral');
+const voices = new Map([
+  [greeting, document.querySelector('#bartender-voice')],
+  [referral, document.querySelector('#arodi-voice')]
+]);
+const strangerVoice = document.querySelector('#stranger-voice');
+const repeatStranger = document.querySelector('#repeat-stranger');
+function stopStranger() {
+  strangerVoice.pause();
+  strangerVoice.currentTime = 0;
+}
+function welcomeStranger() {
+  stopStranger();
+  strangerVoice.muted = sound.ariaPressed !== 'true';
+  if (!strangerVoice.muted) strangerVoice.play().catch(() => {});
+}
+repeatStranger.onclick = () => {
+  if (sound.ariaPressed !== 'true') {
+    soundChosen = true;
+    setSound(true);
+  }
+  welcomeStranger();
+};
+dialog.addEventListener('close', stopStranger);
+window.addEventListener('pagehide', stopStranger);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopStranger();
+});
+let speech = greeting;
 let captionFrame;
+let soundChosen = false;
 const fullscreen = document.querySelector('#fullscreen');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const served = document.querySelector('#served').getContext('2d');
@@ -36,44 +79,51 @@ let audio;
 let lookTarget = 0;
 let gaze = 0;
 
-function showLine(line) {
-  if (currentLine === line) return;
-  currentLine.classList.remove('current');
-  currentLine = line;
-  currentLine.classList.add('current');
-}
-
-function stopGreeting() {
+function stopSpeech() {
   cancelAnimationFrame(captionFrame);
+  const voice = voices.get(speech);
   voice.pause();
   voice.currentTime = 0;
-  showLine(lines.at(-1));
 }
 
-function playGreeting() {
-  stopGreeting();
+function setSpeech(next) {
+  stopSpeech();
+  speech = next;
+  greeting.hidden = speech !== greeting;
+  referral.hidden = repeat.hidden = speech !== referral;
+  askArodi.querySelector('span').textContent = speech === referral
+    ? 'Ir a la mesa izquierda →' : 'Quiero saber más de Arodi';
+  for (const line of speech.children) line.classList.toggle('current', line === speech.lastElementChild);
+}
+
+function playSpeech() {
+  stopSpeech();
+  const voice = voices.get(speech);
+  const lines = [...speech.children];
   const start = performance.now();
   let silent = sound.ariaPressed !== 'true';
+  voice.muted = silent;
   if (!silent) voice.play().catch(() => { silent = true; });
 
   function syncLine() {
-    // Follow playback through buffering and use the same cues for silent visits.
     const seconds = silent ? (performance.now() - start) / 1000 : voice.currentTime;
-    const line = lines.findLast(item => seconds >= Number(item.dataset.start));
-    if (line === lines.at(-1) || (!silent && voice.ended)) {
-      showLine(lines.at(-1));
-      return;
+    const current = lines.findLast(line => seconds >= Number(line.dataset.start)) ?? lines[0];
+    if (!current.classList.contains('current')) {
+      for (const line of lines) line.classList.toggle('current', line === current);
     }
-    showLine(line);
-    captionFrame = requestAnimationFrame(syncLine);
+    if (current !== lines.at(-1)) captionFrame = requestAnimationFrame(syncLine);
   }
   syncLine();
 }
 
+function finishSpeech() {
+  setSpeech(speech);
+}
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopGreeting();
+  if (document.hidden) finishSpeech();
 });
-window.addEventListener('pagehide', stopGreeting);
+window.addEventListener('pagehide', finishSpeech);
+repeat.onclick = playSpeech;
 
 function chime(notes) {
   if (sound.ariaPressed !== 'true') return;
@@ -94,15 +144,25 @@ function chime(notes) {
   });
 }
 
-sound.onclick = () => {
-  audio ??= new AudioContext();
-  audio.resume();
-  const active = sound.ariaPressed !== 'true';
+function setSound(active) {
+  if (active) {
+    audio ??= new AudioContext();
+    audio.resume();
+  }
   sound.ariaPressed = String(active);
   sound.title = active ? 'Silenciar sonido' : 'Activar sonido';
-  if (!active) stopGreeting();
-  else if (!welcome.hidden) playGreeting();
-  else chime([523, 659, 784]);
+}
+
+sound.onclick = () => {
+  soundChosen = true;
+  const active = sound.ariaPressed !== 'true';
+  setSound(active);
+  strangerVoice.muted = !active;
+  const voice = voices.get(speech);
+  // Muting mid-sentence keeps captions on the recording's clock.
+  if (!voice.paused) voice.muted = !active;
+  else if (active && !welcome.hidden) playSpeech();
+  else if (active) chime([523, 659, 784]);
 };
 
 fullscreen.hidden = !document.fullscreenEnabled;
@@ -124,13 +184,16 @@ function showSection(id, mix = null) {
   order = null;
   orderStatus.textContent = '';
   const link = menu.find(item => item.hash === '#' + id);
-  document.querySelector('#section-title').textContent = mix ? mix.names.join(' + ') : link === employee
-    ? 'Empleado del mes' : link.closest('.recipe').querySelector('h2').textContent;
+  const atTable = id === 'mesa';
+  if (atTable) showAnswer(null);
+  document.querySelector('#section-title').textContent = atTable
+    ? 'Mesa de la izquierda'
+    : mix ? mix.names.join(' + ') : link.closest('.recipe').querySelector('h2').textContent;
   document.querySelectorAll('section').forEach(section => {
     section.hidden = section.id !== id;
   });
   served.clearRect(0, 0, 20, 20);
-  served.canvas.hidden = link === employee;
+  served.canvas.hidden = atTable;
   if (mix) drawMix(served, mix);
   else if (!served.canvas.hidden) drawDrink(served, id, 0, 20);
   const close = document.querySelector('#close');
@@ -138,6 +201,10 @@ function showSection(id, mix = null) {
   close.setAttribute('aria-label', destination);
   close.title = destination + ' (Esc)';
   if (!dialog.open) dialog.showModal();
+  if (atTable) {
+    if (!soundChosen && sound.ariaPressed !== 'true') setSound(true);
+    welcomeStranger();
+  } else stopStranger();
   document.querySelector('.content').scrollTop = 0;
   close.focus();
   chime([784, 988, 1175]);
@@ -214,7 +281,7 @@ function turnPage(direction) {
 }
 
 function openBook() {
-  stopGreeting();
+  finishSpeech();
   if (order || mixer.active) backToBar();
   turnPage(0);
   book.showModal();
@@ -223,7 +290,7 @@ function openBook() {
 }
 
 cover.onclick = seeMenu.onclick = openBook;
-for (const [choice, direction] of [[seeMenu, -1], [makeCocktail, 1]]) {
+for (const [choice, direction] of [[seeMenu, -1], [makeCocktail, 0], [askArodi, 1]]) {
   choice.onpointerenter = choice.onfocus = () => { lookTarget = direction; };
   choice.onpointerleave = choice.onblur = () => { lookTarget = 0; };
 }
@@ -231,19 +298,36 @@ for (const [choice, direction] of [[seeMenu, -1], [makeCocktail, 1]]) {
 replies.onkeydown = event => {
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
   event.preventDefault();
-  (event.target === seeMenu ? makeCocktail : seeMenu).focus();
+  const choices = [...replies.children];
+  const step = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
+  choices[(choices.indexOf(event.target) + step + choices.length) % choices.length].focus();
 };
 
 function displayConversation(active) {
+  setSpeech(greeting);
   welcome.hidden = !active;
   if (active) seeMenu.focus({ preventScroll: true });
-  else stopGreeting();
   // Face the guest until they point to a reply or change the focus.
   lookTarget = gaze = 0;
 }
 
+askArodi.onclick = () => {
+  if (speech === referral) {
+    lounge.introduce();
+    visitView('#salon');
+    lounge.visitTable();
+    return;
+  }
+  if (location.hash !== talk.hash) visitView(talk.hash, false);
+  setSpeech(referral);
+  // The question is an explicit voice request. Respect any earlier mute choice.
+  if (!soundChosen && sound.ariaPressed !== 'true') setSound(true);
+  playSpeech();
+  askArodi.focus({ preventScroll: true });
+};
+
 function endConversation() {
-  stopGreeting();
+  finishSpeech();
   if (history.state?.fromLounge) {
     history.back();
     return;
@@ -284,8 +368,12 @@ book.ontouchend = event => {
 function navigate(animate = false) {
   if (book.open) book.close();
   if (dialog.open) dialog.close();
-  const inspecting = location.hash === employee.hash && history.state?.fromLounge;
-  lounge.display(!location.hash || location.hash === '#salon' || inspecting);
+  // Old profile and contact links must follow the same introduction as the room.
+  if (['#about', '#contact', '#mesa'].includes(location.hash)) {
+    history.replaceState(history.state, '', lounge.introduced ? '#mesa' : talk.hash);
+  }
+  const atTable = location.hash === '#mesa';
+  lounge.display(!location.hash || location.hash === '#salon' || atTable);
   mixer.display(location.hash === '#projects');
   const selected = menu.find(item => item.hash === location.hash);
   const talking = location.hash === talk.hash;
@@ -297,10 +385,11 @@ function navigate(animate = false) {
     if (selected === item) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
   }
-  if (selected && !mixer.active) {
+  if (atTable) showSection('mesa');
+  else if (selected && !mixer.active) {
     const id = selected.hash.slice(1);
     const request = { id, mix: mixer.specials.get(selected.hash) };
-    if (selected === employee || !animate || !animated || prepared.has(id)) {
+    if (!animate || !animated || prepared.has(id)) {
       serve(request);
     } else {
       cover.focus({ preventScroll: true });
@@ -312,20 +401,19 @@ function navigate(animate = false) {
   restartScene();
 }
 
-function visitView(hash) {
-  const state = lounge.active && (hash === talk.hash || hash === employee.hash) ? { fromLounge: true } : null;
+function visitView(hash, greet = true) {
+  const state = lounge.active && (hash === talk.hash || hash === '#mesa') ? { fromLounge: true } : null;
   if (order) history.replaceState(state, '', hash);
   else if (location.hash !== hash) history.pushState(state, '', hash);
   navigate(order?.id !== hash.slice(1));
   // Only a deliberate interaction starts the greeting. History restores the choices silently.
-  if (hash === talk.hash) playGreeting();
+  if (hash === talk.hash && greet) playSpeech();
 }
 
 document.querySelectorAll('a[href^="#"]').forEach(link => {
   link.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (link === employee && lounge.active) return lounge.inspect();
     visitView(link.hash);
   };
 });
@@ -338,7 +426,11 @@ function backToBar() {
 }
 
 function closeSection() {
-  if (lounge.active) return history.back();
+  if (lounge.active) {
+    if (history.state?.fromLounge) return history.back();
+    history.replaceState(null, '', '#salon');
+    return navigate();
+  }
   if (!mixer.active) return backToBar();
   dialog.close();
   restartScene();
