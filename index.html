@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#100d20">
   <title>Arodi Chávez · Desarrollador Fullstack Junior</title>
   <meta name="description" content="Conoce a Arodi Chávez, desarrollador fullstack junior de Guatemala. Explora proyectos, habilidades y una simulación de API desde la barra.">
-  <link rel="stylesheet" href="styles.css?v=mesa1">
+  <link rel="stylesheet" href="styles.css?v=cartel1">
   <script defer src="drinks.js"></script>
   <script defer src="mix-art.js"></script>
   <script defer src="bartender.js"></script>
   <script defer src="guest.js"></script>
-  <script defer src="lounge.js?v=presentacion"></script>
+  <script defer src="lounge.js?v=cartel1"></script>
   <script defer src="mixer.js"></script>
-  <script defer src="main.js?v=presentacion"></script>
+  <script defer src="main.js?v=cartel1"></script>
   <script defer src="demo.js"></script>
   <script defer src="gallery.js?v=calculadora"></script>
 </head>
@@ -77,13 +77,16 @@
         <p id="controls"><span>WASD, flechas o clic para moverte</span><span>Toca el suelo para moverte</span></p>
       </div>
       <div class="destinations">
-        <button id="approach" aria-keyshortcuts="E" aria-label="Hablar con el bartender">Hablar <span>[E]</span></button>
-        <button id="visit-table" aria-keyshortcuts="1" aria-label="Preguntar al bartender por Arodi">
-          <span class="table-action">Sobre Arodi</span> <span class="key">[1]</span>
-        </button>
+        <button id="approach" aria-keyshortcuts="E" aria-label="Interactuar" disabled>Interactuar <span>[E]</span></button>
       </div>
     </div>
   </div>
+  <dialog id="poster" aria-label="Cartel del empleado del mes">
+    <h2>Empleado del mes</h2>
+    <img src="Media/arodi.png" alt="Retrato de Arodi Chávez">
+    <p>Arodi Chávez</p>
+    <button type="button" id="close-poster">Cerrar cartel</button>
+  </dialog>
   <main hidden>
     <div class="scene">
       <div class="backdrop" aria-hidden="true">
